@@ -2,7 +2,12 @@
 
 **Live Solana Corporate Treasury Cost-Basis, Break-Even Dislocation, and SEC Filing Workbench**
 
-Parity turns CoinGecko's public-treasury, entity-filing, and Solana DEX endpoints plus live Solana Mainnet RPC supply telemetry into an interactive 3-pane intelligence terminal. Track every public company's SOL break-even parity, stress-test P&L across `$20` to `$280` SOL price scenarios, compare corporate SOL overhangs against live DEX pool TVL, and inspect dated primary SEC/IR disclosures directly in the browser.
+- **Live App:** [https://parity-liard.vercel.app](https://parity-liard.vercel.app)
+- **Live Frameless Embed:** [https://parity-liard.vercel.app/embed/parity](https://parity-liard.vercel.app/embed/parity)
+- **Live Solana Actions Blink:** [https://parity-liard.vercel.app/api/actions/parity](https://parity-liard.vercel.app/api/actions/parity)
+- **Source Repository:** [https://github.com/kirrumbaua/parity](https://github.com/kirrumbaua/parity)
+
+Parity turns CoinGecko's public-treasury, entity-filing, and Solana DEX endpoints plus live Solana Mainnet RPC supply telemetry into an open-canvas financial intelligence workbench. Track every public company's SOL break-even parity, stress-test P&L across `$20` to `$280` SOL price scenarios, compare corporate SOL overhangs against live DEX pool TVL, and inspect dated primary SEC/IR disclosures directly in the browser.
 
 Built by `kakarot.sh` (`@0xkakarotsh`) for the **Superteam x CoinGecko Long Tail Hackathon** (Analytics, Data & Media track).
 
