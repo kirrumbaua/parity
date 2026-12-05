@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Official Parity (Set C: Abyssal Parity) brand-identity tokens mapped to shadcn/ui */
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* Brand-identity core palette */
+  --bi-background: #070b0e;
+  --bi-surface: #0e1419;
+  --bi-surface-alt: #171d21;
+  --bi-surface-hover: #1d242a;
+  --bi-border: rgba(241, 243, 245, 0.09);
+  --bi-border-strong: rgba(241, 243, 245, 0.16);
+  --bi-text: #f1f3f5;
+  --bi-text-muted: #9ea2a5;
+  --bi-text-subtle: #788086;
+
+  /* Measured brand semantics (Arctic Cyan L* 45.2 seed / #3ea9cb dark; Parity Rose L* 64.7) */
+  --parity-cyan-seed: #0e7490;
+  --parity-cyan: #3ea9cb;
+  --parity-cyan-bright: #54bcdf;
+  --parity-cyan-deep: #112d36;
+  --parity-above: #3fc6a0;
+  --parity-above-mid: #2bb28e;
+  --parity-above-deep: #073025;
+  --parity-below: #fb7185;
+  --parity-below-mid: #f1526f;
+  --parity-below-deep: #44181f;
+  --parity-warn: #e59b37;
+
+  /* shadcn/ui semantic bindings */
+  --background: #070b0e;
+  --foreground: #f1f3f5;
+  --card: #0e1419;
+  --card-foreground: #f1f3f5;
+  --popover: #11181e;
+  --popover-foreground: #f1f3f5;
+  --primary: #f1f3f5;
+  --primary-foreground: #070b0e;
+  --secondary: #171d21;
+  --secondary-foreground: #f1f3f5;
+  --muted: #141b20;
+  --muted-foreground: #9ea2a5;
+  --accent: #1a232a;
+  --accent-foreground: #f1f3f5;
+  --destructive: #fb7185;
+  --destructive-foreground: #070b0e;
+  --border: rgba(241, 243, 245, 0.09);
+  --input: rgba(241, 243, 245, 0.14);
+  --ring: #3ea9cb;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-parity-cyan: var(--parity-cyan);
+  --color-parity-cyan-bright: var(--parity-cyan-bright);
+  --color-parity-cyan-deep: var(--parity-cyan-deep);
+  --color-parity-above: var(--parity-above);
+  --color-parity-above-deep: var(--parity-above-deep);
+  --color-parity-below: var(--parity-below);
+  --color-parity-below-deep: var(--parity-below-deep);
+  --color-parity-warn: var(--parity-warn);
+
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-heading: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    background-color: #070b0e;
+    color: #f1f3f5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "tnum" 1;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(62, 169, 203, 0.28);
+    color: #f1f3f5;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined dark terminal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(241, 243, 245, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 243, 245, 0.26);
+}
