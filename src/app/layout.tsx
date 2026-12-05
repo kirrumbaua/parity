@@ -1,33 +1,26 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono, Roboto } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-roboto",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
+const geist = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Parity | Solana Corporate Treasury Intelligence",
   description:
-    "Live public-company Solana cost-basis parity workbench, break-even simulator, Solana Mainnet RPC supply telemetry, DEX exit overhang, and primary SEC/IR disclosures powered by CoinGecko API.",
+    "Live public-company Solana cost-basis workbench, break-even simulator, Solana Mainnet RPC supply share, DEX liquidity overhang, and primary SEC/IR disclosures powered by CoinGecko API.",
   openGraph: {
     title: "Parity | Solana Corporate Treasury Intelligence",
     description:
@@ -44,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${roboto.variable} ${jetbrainsMono.variable} dark`}
+      className={`${geist.variable} ${geistMono.variable} dark`}
       data-theme="dark"
     >
       <body className="min-h-screen bg-background text-foreground antialiased">

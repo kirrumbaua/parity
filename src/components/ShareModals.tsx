@@ -38,7 +38,7 @@ export function ShareModals({
       : "https://parity-sol.vercel.app";
 
   const embedUrl = `${origin}/embed/parity`;
-  const iframeSnippet = `<iframe src="${embedUrl}" title="Parity - Solana Corporate Treasury Break-Even Chart" width="100%" height="560" style="border:1px solid #262c30;border-radius:10px;background:#070b0e;" loading="lazy"></iframe>`;
+  const iframeSnippet = `<iframe src="${embedUrl}" title="Parity - Solana Corporate Treasury Break-Even Chart" width="100%" height="560" style="border:1px solid #27272a;border-radius:12px;background:#141415;" loading="lazy"></iframe>`;
 
   const tweets = useMemo(
     () => buildXThreadCopy(snapshot, benchmarks, origin),
@@ -53,27 +53,26 @@ export function ShareModals({
         setCopiedId((curr) => (curr === id ? null : curr));
       }, 1800);
     } catch {
-      // Clipboard fallback ignored silently
+      // Clipboard fallback ignored
     }
   }
 
   return (
     <>
-      {/* Live Embed Modal */}
       <Dialog open={embedOpen} onOpenChange={onEmbedOpenChange}>
-        <DialogContent className="border-border bg-[#0e1419] text-foreground sm:max-w-xl">
+        <DialogContent className="border-border bg-card text-foreground sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-base font-semibold">
-              Embed Live Parity Chart
+            <DialogTitle className="text-base font-medium">
+              Embed live Parity chart
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Drop this frameless interactive iframe into Substack, Notion,
-              Ghost, or research blogs. Powered live by CoinGecko API.
+              Add this frameless iframe to Substack, Notion, or research posts.
+              Powered live by CoinGecko API.
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-3">
-            <pre className="overflow-x-auto rounded-md border border-border bg-[#070b0e] p-3 font-mono text-[11px] leading-relaxed text-parity-cyan-bright whitespace-pre-wrap break-all">
+            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-deep p-3.5 font-mono text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap break-all">
               {iframeSnippet}
             </pre>
 
@@ -82,9 +81,9 @@ export function ShareModals({
                 href="/embed/parity"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-parity-cyan hover:underline"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground hover:underline"
               >
-                <ExternalLink className="size-3.5" />
+                <ExternalLink className="size-3.5" strokeWidth={1.5} />
                 Preview /embed/parity
               </a>
 
@@ -92,12 +91,11 @@ export function ShareModals({
                 type="button"
                 size="sm"
                 onClick={() => copyText("iframe", iframeSnippet)}
-                className="bg-foreground text-background hover:bg-foreground/90"
               >
                 {copiedId === "iframe" ? (
                   <>
                     <Check className="size-3.5" data-icon="inline-start" />
-                    Copied snippet
+                    Copied
                   </>
                 ) : (
                   <>
@@ -111,16 +109,15 @@ export function ShareModals({
         </DialogContent>
       </Dialog>
 
-      {/* Live X Thread Modal */}
       <Dialog open={threadOpen} onOpenChange={onThreadOpenChange}>
-        <DialogContent className="border-border bg-[#0e1419] text-foreground sm:max-w-xl">
+        <DialogContent className="border-border bg-card text-foreground sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-base font-semibold">
-              Shareable X Thread (Live Numbers)
+            <DialogTitle className="text-base font-medium">
+              Shareable X thread
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Generated directly from the current SOL scenario and live
-              CoinGecko API + Solana RPC snapshot.
+              Generated directly from the active SOL price scenario and live
+              CoinGecko API data.
             </DialogDescription>
           </DialogHeader>
 
@@ -130,13 +127,13 @@ export function ShareModals({
               return (
                 <div
                   key={id}
-                  className="flex flex-col gap-2 rounded-md border border-border bg-[#070b0e] p-3"
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-surface-deep p-3.5"
                 >
                   <p className="text-xs leading-relaxed text-foreground/95">
                     {post}
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                    <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                       {post.length}/280 chars
                     </span>
                     <Button
@@ -144,16 +141,16 @@ export function ShareModals({
                       variant="ghost"
                       size="sm"
                       onClick={() => copyText(id, post)}
-                      className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                     >
                       {copiedId === id ? (
                         <>
-                          <Check className="size-3" data-icon="inline-start" />
+                          <Check className="size-3.5" data-icon="inline-start" />
                           Copied
                         </>
                       ) : (
                         <>
-                          <Copy className="size-3" data-icon="inline-start" />
+                          <Copy className="size-3.5" data-icon="inline-start" />
                           Copy post {idx + 1}
                         </>
                       )}
@@ -168,7 +165,6 @@ export function ShareModals({
                 type="button"
                 size="sm"
                 onClick={() => copyText("all-tweets", tweets.join("\n\n"))}
-                className="bg-foreground text-background hover:bg-foreground/90"
               >
                 {copiedId === "all-tweets" ? (
                   <>
@@ -178,7 +174,7 @@ export function ShareModals({
                 ) : (
                   <>
                     <Copy className="size-3.5" data-icon="inline-start" />
-                    Copy full 3-post thread
+                    Copy full thread
                   </>
                 )}
               </Button>

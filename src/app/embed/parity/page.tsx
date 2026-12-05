@@ -15,7 +15,7 @@ export default async function EmbedParityPage() {
 
   if (!overview) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#070b0e] p-6 text-center text-foreground">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background p-6 text-center text-foreground">
         <ParityLockup markSize={20} />
         <p className="text-xs text-muted-foreground">
           Live Parity chart data is temporarily unavailable.

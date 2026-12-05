@@ -1,6 +1,22 @@
 "use client";
 
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Card } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { Separator } from "@/components/ui/separator";
+import {
   Table,
   TableBody,
   TableCell,
@@ -16,180 +32,212 @@ interface CrossChainViewProps {
   benchmarks: ChainBenchmark[];
 }
 
-export function CrossChainView({ benchmarks }: CrossChainViewProps) {
-  const maxAbsPct = Math.max(
-    80,
-    ...benchmarks.map((b) => Math.abs(b.disclosedDrawdownPct))
-  );
+const CHART_CONFIG: ChartConfig = {
+  drawdownPct: {
+    label: "Net disclosed drawdown",
+    color: "var(--negative)",
+  },
+};
 
+export function CrossChainView({ benchmarks }: CrossChainViewProps) {
   const solBench = benchmarks.find((b) => b.chain === "solana");
   const btcBench = benchmarks.find((b) => b.chain === "bitcoin");
   const ethBench = benchmarks.find((b) => b.chain === "ethereum");
 
+  const chartData = benchmarks.map((b) => ({
+    name: `${b.label} (${b.ticker})`,
+    drawdownPct: Number(b.disclosedDrawdownPct.toFixed(1)),
+    drawdownUsd: b.disclosedDrawdownUsd,
+    disclosedCompanies: b.disclosedCompanies,
+    underwaterCompanies: b.underwaterCompanies,
+  }));
+
+  const maxAbs = Math.max(
+    80,
+    ...benchmarks.map((b) => Math.abs(b.disclosedDrawdownPct))
+  );
+  const bound = Math.ceil(maxAbs / 20) * 20;
+  const xDomain: [number, number] = [-bound, bound];
+
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-4 xl:h-full xl:overflow-y-auto">
-      {/* Zero-Anchored Calibrated Drawdown Comparison */}
-      <div className="flex flex-col gap-4 rounded-lg border border-border bg-[#0b1013] p-5">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
-            Cross-Chain Corporate Treasury Stress: SOL vs ETH vs BTC
-          </h1>
-          <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            Side-by-side audit of active public companies with disclosed cost
-            basis across CoinGecko&apos;s Solana, Ethereum, and Bitcoin treasury
-            endpoints. Exited (0-balance) and undisclosed firms are excluded
-            from every chain&apos;s active drawdown denominator.
-          </p>
+    <div className="flex min-w-0 flex-1 flex-col gap-5 px-5 py-5 sm:px-6 xl:h-full xl:overflow-y-auto">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-xl font-medium tracking-[-0.025em] text-foreground sm:text-2xl">
+          Cross-chain corporate treasury stress
+        </h1>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Side-by-side audit of active disclosing public companies across
+          CoinGecko&apos;s Solana, Ethereum, and Bitcoin treasury endpoints.
+          Zero-balance exited and undisclosed firms are excluded from every
+          chain.
+        </p>
+      </div>
+
+      {/* Official shadcn ChartContainer + Recharts Horizontal Zero-Anchored BarChart */}
+      <Card className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-none">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-medium text-foreground">
+            Net disclosed return vs cost basis (0% parity axis)
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            Active disclosing cohorts only
+          </span>
         </div>
 
-        {/* Calibrated Zero-Anchored Divergence Strip (Zero Bootstrap Progress Bars) */}
-        <div className="flex flex-col gap-4 rounded-md border border-border bg-[#0e1419] p-4">
-          <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-            <span>Net Disclosed Drawdown / Gain (0% Parity Axis)</span>
-            <span>Scale: -{Math.round(maxAbsPct)}% to +{Math.round(maxAbsPct)}%</span>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            {benchmarks.map((b) => {
-              const pct = b.disclosedDrawdownPct;
-              const isPositive = pct >= 0;
-              const barPct = Math.min(48, (Math.abs(pct) / maxAbsPct) * 48);
-
-              return (
-                <div
-                  key={b.chain}
-                  className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[150px_minmax(0,1fr)_140px]"
-                >
-                  <div className="flex items-center justify-between sm:justify-start sm:gap-2">
-                    <span className="font-display text-sm font-semibold text-foreground">
-                      {b.label}
+        <ChartContainer
+          config={CHART_CONFIG}
+          className="aspect-auto h-[210px] w-full"
+        >
+          <BarChart
+            data={chartData}
+            layout="vertical"
+            margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
+            barCategoryGap="26%"
+          >
+            <CartesianGrid
+              strokeDasharray="3 4"
+              horizontal={false}
+              stroke="rgba(237, 237, 237, 0.06)"
+            />
+            <XAxis
+              type="number"
+              domain={xDomain}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
+              tick={{
+                fill: "#8e8e93",
+                fontFamily: "var(--font-geist-mono), monospace",
+                fontSize: 11,
+              }}
+            />
+            <YAxis
+              type="category"
+              dataKey="name"
+              tickLine={false}
+              axisLine={false}
+              width={118}
+              tick={{
+                fill: "#ededed",
+                fontFamily: "var(--font-geist), sans-serif",
+                fontSize: 13,
+              }}
+            />
+            <ReferenceLine
+              x={0}
+              stroke="rgba(237, 237, 237, 0.35)"
+              strokeWidth={1.25}
+              strokeDasharray="4 4"
+            />
+            <ChartTooltip
+              cursor={{ fill: "rgba(237, 237, 237, 0.04)" }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload as {
+                  name: string;
+                  drawdownPct: number;
+                  drawdownUsd: number;
+                  disclosedCompanies: number;
+                  underwaterCompanies: number;
+                };
+                return (
+                  <div className="flex flex-col gap-1 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg">
+                    <span className="font-medium text-foreground">
+                      {d.name}
                     </span>
-                    <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                      {b.ticker}
-                    </span>
-                  </div>
-
-                  {/* Diverging bar anchored around 50% center zero-axis with dark neutral separation */}
-                  <div className="relative h-8 w-full overflow-hidden rounded border border-border/70 bg-[#070b0e]">
-                    {/* Center 0% parity axis inside neutral dark buffer */}
-                    <div
-                      className="absolute inset-y-0 left-1/2 z-10 w-px -translate-x-1/2 bg-parity-cyan/70"
-                      aria-hidden="true"
-                    />
-                    {isPositive ? (
-                      <div
-                        className="absolute top-1.5 bottom-1.5 rounded-r-xs bg-parity-above/85"
-                        style={{
-                          left: "calc(50% + 4px)",
-                          width: `calc(${barPct}% - 4px)`,
-                        }}
-                      />
-                    ) : (
-                      <div
-                        className="absolute top-1.5 bottom-1.5 rounded-l-xs bg-parity-below/85"
-                        style={{
-                          right: "calc(50% + 4px)",
-                          width: `calc(${barPct}% - 4px)`,
-                        }}
-                      />
-                    )}
-                  </div>
-
-                  <div className="flex items-baseline justify-between font-mono tabular-nums sm:flex-col sm:items-end">
                     <span
                       className={cn(
-                        "text-sm font-semibold",
-                        isPositive ? "text-parity-above" : "text-parity-below"
+                        "font-mono font-medium tabular-nums",
+                        d.drawdownPct >= 0 ? "text-positive" : "text-negative"
                       )}
                     >
-                      {fmtPct(pct, { signed: true })}
+                      {fmtPct(d.drawdownPct, { signed: true })} (
+                      {fmtCompactUsd(d.drawdownUsd, { signed: true })})
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {fmtCompactUsd(b.disclosedDrawdownUsd, { signed: true })}
+                    <span className="font-mono text-muted-foreground">
+                      {d.underwaterCompanies} of {d.disclosedCompanies} below
+                      basis
                     </span>
                   </div>
-                </div>
-              );
-            })}
+                );
+              }}
+            />
+            <Bar
+              dataKey="drawdownPct"
+              radius={[4, 4, 4, 4]}
+              barSize={26}
+              isAnimationActive={false}
+            >
+              {chartData.map((row) => (
+                <Cell
+                  key={row.name}
+                  fill={
+                    row.drawdownPct >= 0 ? "var(--positive)" : "var(--negative)"
+                  }
+                  fillOpacity={0.85}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ChartContainer>
 
-            {/* Axis Scale Ticks aligned with bar column */}
-            <div className="hidden grid-cols-[150px_minmax(0,1fr)_140px] items-center gap-2 font-mono text-[10px] tabular-nums text-muted-foreground/80 sm:grid">
-              <span />
-              <div className="flex items-center justify-between">
-                <span>-{Math.round(maxAbsPct)}%</span>
-                <span className="text-parity-cyan">0% Parity</span>
-                <span>+{Math.round(maxAbsPct)}%</span>
-              </div>
-              <span />
-            </div>
-          </div>
-        </div>
-
-        {/* Grounded Takeaway Sentence */}
         {solBench && ethBench && btcBench && (
-          <div className="rounded-md border border-border bg-[#0d1318] px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">
-              Cohort Readout:{" "}
-            </span>
-            Among active disclosing corporate treasuries, Solana shows{" "}
-            <span className="font-mono font-medium text-parity-below">
-              {fmtPct(solBench.pctDisclosedUnderwater, { decimals: 0 })}
-            </span>{" "}
-            of firms below cost basis ({solBench.underwaterCompanies}/
-            {solBench.disclosedCompanies}) at{" "}
-            <span className="font-mono font-medium text-parity-below">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Solana active disclosing treasuries sit at{" "}
+            <span className="font-mono font-medium text-negative">
               {fmtPct(solBench.disclosedDrawdownPct, { signed: true })}
             </span>{" "}
-            net drawdown, compared with Ethereum at{" "}
+            ({solBench.underwaterCompanies} of {solBench.disclosedCompanies}{" "}
+            below basis), compared with Ethereum at{" "}
             <span className="font-mono font-medium text-foreground">
               {fmtPct(ethBench.disclosedDrawdownPct, { signed: true })}
             </span>{" "}
-            ({ethBench.underwaterCompanies}/{ethBench.disclosedCompanies} below
-            basis) and Bitcoin at{" "}
+            and Bitcoin at{" "}
             <span className="font-mono font-medium text-foreground">
               {fmtPct(btcBench.disclosedDrawdownPct, { signed: true })}
-            </span>{" "}
-            ({btcBench.underwaterCompanies}/{btcBench.disclosedCompanies} below
-            basis).
-          </div>
+            </span>
+            .
+          </p>
         )}
-      </div>
+      </Card>
 
-      {/* Side-by-Side Metrics Table */}
-      <div className="overflow-hidden rounded-lg border border-border bg-[#0b1013]">
-        <div className="border-b border-border bg-[#0d1318] px-4 py-2.5">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-foreground/90">
-            CoinGecko Public Treasury Cohort Comparison
+      {/* Cohort Comparison Table */}
+      <Card className="overflow-hidden rounded-xl border border-border bg-card shadow-none">
+        <div className="px-5 py-3.5">
+          <h2 className="text-sm font-medium text-foreground">
+            Public treasury cohorts
           </h2>
         </div>
+
+        <Separator />
 
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-[11px] text-muted-foreground">
+                <TableHead className="pl-5 text-xs font-medium text-muted-foreground">
                   Network
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  Tracked Firms
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                  Tracked firms
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  Active Disclosing
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                  Active disclosing
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  Below Parity
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                  Below parity
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  Disclosed Cost Basis
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                  Disclosed cost basis
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  Disclosed Current Value
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                  Current value
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
+                <TableHead className="text-right text-xs font-medium text-muted-foreground">
                   Net P&amp;L
                 </TableHead>
-                <TableHead className="text-right text-[11px] text-muted-foreground">
-                  % Supply Held
+                <TableHead className="pr-5 text-right text-xs font-medium text-muted-foreground">
+                  Supply share
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -197,12 +245,12 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
               {benchmarks.map((b) => (
                 <TableRow
                   key={b.chain}
-                  className="border-border/60 hover:bg-[#0e1419]"
+                  className="border-border hover:bg-secondary/45"
                 >
-                  <TableCell className="font-sans font-semibold text-foreground">
+                  <TableCell className="pl-5 font-sans font-medium text-foreground">
                     {b.label}{" "}
-                    <span className="font-mono text-[11px] font-normal text-muted-foreground">
-                      ({b.ticker})
+                    <span className="font-mono text-xs font-normal text-muted-foreground">
+                      {b.ticker}
                     </span>
                   </TableCell>
                   <TableCell className="text-right text-foreground">
@@ -223,16 +271,16 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
                   </TableCell>
                   <TableCell
                     className={cn(
-                      "text-right font-semibold",
+                      "text-right font-medium",
                       b.disclosedDrawdownUsd >= 0
-                        ? "text-parity-above"
-                        : "text-parity-below"
+                        ? "text-positive"
+                        : "text-negative"
                     )}
                   >
                     {fmtCompactUsd(b.disclosedDrawdownUsd, { signed: true })} (
                     {fmtPct(b.disclosedDrawdownPct, { signed: true })})
                   </TableCell>
-                  <TableCell className="text-right text-parity-cyan">
+                  <TableCell className="pr-5 text-right text-muted-foreground">
                     {fmtPct(b.pctOfSupplyHeld, { decimals: 2 })}
                   </TableCell>
                 </TableRow>
@@ -240,7 +288,7 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
             </TableBody>
           </Table>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -4,59 +4,47 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Official Parity (Set C: Abyssal Parity) brand-identity tokens mapped to shadcn/ui */
+/* Quiet Graphite dark palette calibrated for financial data clarity */
 :root,
 .dark {
   color-scheme: dark;
 
-  /* Brand-identity core palette */
-  --bi-background: #070b0e;
-  --bi-surface: #0e1419;
-  --bi-surface-alt: #171d21;
-  --bi-surface-hover: #1d242a;
-  --bi-border: rgba(241, 243, 245, 0.09);
-  --bi-border-strong: rgba(241, 243, 245, 0.16);
-  --bi-text: #f1f3f5;
-  --bi-text-muted: #9ea2a5;
-  --bi-text-subtle: #788086;
+  --surface-deep: #0f0f10;
+  --background: #141415;
+  --foreground: #ededed;
+  --card: #19191b;
+  --card-foreground: #ededed;
+  --popover: #1e1e21;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #0f0f10;
+  --secondary: #232325;
+  --secondary-foreground: #ededed;
+  --muted: #1e1e20;
+  --muted-foreground: #8e8e93;
+  --accent: #232325;
+  --accent-foreground: #ededed;
+  --destructive: #e5484d;
+  --destructive-foreground: #ededed;
+  --border: rgba(237, 237, 237, 0.08);
+  --input: rgba(237, 237, 237, 0.12);
+  --ring: rgba(237, 237, 237, 0.28);
+  --radius: 0.75rem;
 
-  /* Measured brand semantics (Arctic Cyan L* 45.2 seed / #3ea9cb dark; Parity Rose L* 64.7) */
-  --parity-cyan-seed: #0e7490;
-  --parity-cyan: #3ea9cb;
-  --parity-cyan-bright: #54bcdf;
-  --parity-cyan-deep: #112d36;
-  --parity-above: #3fc6a0;
-  --parity-above-mid: #2bb28e;
-  --parity-above-deep: #073025;
-  --parity-below: #fb7185;
-  --parity-below-mid: #f1526f;
-  --parity-below-deep: #44181f;
-  --parity-warn: #e59b37;
+  /* Toned semantic data colors */
+  --positive: #4cc38a;
+  --negative: #e5484d;
+  --caution: #d99b43;
 
-  /* shadcn/ui semantic bindings */
-  --background: #070b0e;
-  --foreground: #f1f3f5;
-  --card: #0e1419;
-  --card-foreground: #f1f3f5;
-  --popover: #11181e;
-  --popover-foreground: #f1f3f5;
-  --primary: #f1f3f5;
-  --primary-foreground: #070b0e;
-  --secondary: #171d21;
-  --secondary-foreground: #f1f3f5;
-  --muted: #141b20;
-  --muted-foreground: #9ea2a5;
-  --accent: #1a232a;
-  --accent-foreground: #f1f3f5;
-  --destructive: #fb7185;
-  --destructive-foreground: #070b0e;
-  --border: rgba(241, 243, 245, 0.09);
-  --input: rgba(241, 243, 245, 0.14);
-  --ring: #3ea9cb;
-  --radius: 0.5rem;
+  --chart-1: #4cc38a;
+  --chart-2: #e5484d;
+  --chart-3: #ededed;
+  --chart-4: #8e8e93;
+  --chart-5: #d99b43;
 }
 
 @theme inline {
+  --color-surface-deep: var(--surface-deep);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -77,24 +65,24 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-parity-cyan: var(--parity-cyan);
-  --color-parity-cyan-bright: var(--parity-cyan-bright);
-  --color-parity-cyan-deep: var(--parity-cyan-deep);
-  --color-parity-above: var(--parity-above);
-  --color-parity-above-deep: var(--parity-above-deep);
-  --color-parity-below: var(--parity-below);
-  --color-parity-below-deep: var(--parity-below-deep);
-  --color-parity-warn: var(--parity-warn);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-caution: var(--caution);
 
-  --font-display: var(--font-archivo), system-ui, sans-serif;
-  --font-heading: var(--font-archivo), system-ui, sans-serif;
-  --font-sans: var(--font-roboto), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 6px);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 }
 
 @layer base {
@@ -103,21 +91,20 @@
   }
 
   html {
-    background-color: #070b0e;
-    color: #f1f3f5;
+    background-color: #141415;
+    color: #ededed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-feature-settings: "tnum" 1;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: rgba(62, 169, 203, 0.28);
-    color: #f1f3f5;
+    background-color: rgba(237, 237, 237, 0.18);
+    color: #ededed;
   }
 }
 
@@ -125,7 +112,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined dark terminal scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -136,10 +122,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(241, 243, 245, 0.14);
+  background: rgba(237, 237, 237, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(241, 243, 245, 0.26);
+  background: rgba(237, 237, 237, 0.24);
 }

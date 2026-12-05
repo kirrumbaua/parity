@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { FileText, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { fmtCompactUsd, fmtParityRatio, fmtSol } from "@/lib/analytics/format";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { fmtCompactUsd, fmtSol } from "@/lib/analytics/format";
 import type { AnalyzedCompany } from "@/lib/analytics/types";
 import { cn } from "@/lib/utils";
 
@@ -54,182 +55,178 @@ export function EntityRail({
     });
   }, [companies, filter, query]);
 
-  const filters: { id: RailFilter; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "disclosed", label: "Disclosed" },
-    { id: "undisclosed", label: "Undisclosed" },
-    { id: "exited", label: "Exited" },
-  ];
-
   return (
     <aside
       aria-label="Tracked corporate treasuries"
       className={cn(
-        "flex flex-col border-b border-border bg-[#0b1013] xl:h-full xl:border-r xl:border-b-0 xl:overflow-hidden",
+        "flex flex-col border-t border-border bg-surface-deep xl:h-full xl:border-t-0 xl:border-r xl:overflow-hidden",
         className
       )}
     >
       {/* Rail Header */}
-      <div className="flex flex-col gap-2.5 border-b border-border px-3.5 py-3">
+      <div className="flex flex-col gap-3 border-b border-border p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="whitespace-nowrap font-display text-xs font-semibold tracking-[-0.01em] text-foreground/90">
+          <h2 className="text-[13px] font-medium text-foreground">
             Treasuries
           </h2>
-          <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
-            {activeCount} active · {exitedCount} exited
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {activeCount} active, {exitedCount} exited
           </span>
         </div>
 
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            strokeWidth={1.5}
             aria-hidden="true"
           />
           <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter company or ticker..."
-            aria-label="Filter tracked companies"
-            className="h-8 border-border bg-[#0e1419] pl-8 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-parity-cyan focus-visible:ring-0"
+            placeholder="Search"
+            aria-label="Search tracked companies"
+            className="h-9 bg-background pl-9 text-sm"
           />
         </div>
 
-        <div
-          className="grid grid-cols-4 gap-1 rounded-md border border-border bg-[#0e1419] p-0.5"
-          role="group"
+        <ToggleGroup
+          type="single"
+          value={filter}
+          onValueChange={(val) => {
+            if (
+              val === "all" ||
+              val === "disclosed" ||
+              val === "undisclosed" ||
+              val === "exited"
+            ) {
+              setFilter(val);
+            }
+          }}
+          spacing={0}
+          className="grid w-full grid-cols-4 rounded-lg bg-background p-0.5"
           aria-label="Filter by disclosure status"
         >
-          {filters.map((item) => {
-            const active = filter === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setFilter(item.id)}
-                className={cn(
-                  "rounded px-1.5 py-1 text-[11px] font-medium transition-colors",
-                  active
-                    ? "bg-[#171d21] text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+          <ToggleGroupItem
+            value="all"
+            size="sm"
+            className="h-7 rounded-md px-1.5 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
+          >
+            All
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="disclosed"
+            size="sm"
+            className="h-7 rounded-md px-1.5 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
+          >
+            Disclosed
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="undisclosed"
+            size="sm"
+            className="h-7 rounded-md px-1.5 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
+          >
+            Open
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="exited"
+            size="sm"
+            className="h-7 rounded-md px-1.5 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
+          >
+            Exited
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
-      {/* Scrollable Entity Watchlist */}
-      <div className="flex max-h-[340px] flex-1 flex-col divide-y divide-border/60 overflow-y-auto xl:max-h-none">
-        {filtered.length === 0 ? (
-          <div className="px-4 py-8 text-center text-xs text-muted-foreground">
-            No matching companies for this filter.
-          </div>
-        ) : (
-          filtered.map((company) => {
-            const key = getCompanyKey(company);
-            const isSelected = key === selectedKey;
-            const hasFilings =
-              company.entityId !== null &&
-              entityIdsWithFilings.has(company.entityId);
+      {/* Scrollable Entity List (overflow-y-auto keeps width locked to 100% so right column never clips) */}
+      <div className="max-h-[380px] flex-1 overflow-y-auto overflow-x-hidden xl:max-h-none">
+        <div className="flex w-full min-w-0 flex-col gap-1 p-2">
+          {filtered.length === 0 ? (
+            <div className="px-3 py-8 text-center text-xs text-muted-foreground">
+              No matching companies
+            </div>
+          ) : (
+            filtered.map((company) => {
+              const key = getCompanyKey(company);
+              const isSelected = key === selectedKey;
+              const hasFilings =
+                company.entityId !== null &&
+                entityIdsWithFilings.has(company.entityId);
 
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onSelectCompany(company)}
-                className={cn(
-                  "group relative flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors",
-                  isSelected
-                    ? "bg-[#131c22]"
-                    : "hover:bg-[#0e1419]"
-                )}
-              >
-                {/* Left selection indicator bar (neutral-separated from any rose values on right) */}
-                {isSelected && (
-                  <span
-                    className="absolute inset-y-1.5 left-0 w-[2.5px] rounded-r bg-parity-cyan"
-                    aria-hidden="true"
-                  />
-                )}
-
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={cn(
-                        "truncate text-[13px] font-medium leading-tight",
-                        isSelected ? "text-foreground" : "text-foreground/90"
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onSelectCompany(company)}
+                  className={cn(
+                    "grid h-14 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors",
+                    isSelected
+                      ? "bg-secondary text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      : "text-foreground/90 hover:bg-card"
+                  )}
+                >
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate text-[13px] font-medium leading-tight text-foreground">
+                        {company.name}
+                      </span>
+                      {hasFilings && (
+                        <FileText
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                          strokeWidth={1.5}
+                          aria-label="Primary filings indexed"
+                        />
                       )}
-                    >
-                      {company.name}
-                    </span>
-                    {hasFilings && (
-                      <FileText
-                        className="size-3 shrink-0 text-parity-cyan/80"
-                        aria-label="Has primary SEC or IR filings"
-                      />
-                    )}
+                    </div>
+
+                    <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+                      <span className="truncate">{company.symbol}</span>
+                      <span className="shrink-0">{company.country}</span>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">
-                    <span>{company.symbol}</span>
-                    <span className="text-muted-foreground/45">·</span>
-                    <span>{company.country}</span>
-                    {company.parityRatio !== null && (
-                      <>
-                        <span className="text-muted-foreground/45">·</span>
-                        <span className="text-foreground/75">
-                          {fmtParityRatio(company.parityRatio)}
+                  <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono tabular-nums">
+                    <span className="text-xs font-medium text-foreground">
+                      {company.status === "exited"
+                        ? "0 SOL"
+                        : fmtSol(company.totalHoldings, { compact: true })}
+                    </span>
+
+                    {company.status === "below_parity" &&
+                      company.unrealizedPnlUsd !== null && (
+                        <span className="text-[11px] text-negative">
+                          {fmtCompactUsd(company.unrealizedPnlUsd, {
+                            signed: true,
+                          })}
                         </span>
-                      </>
+                      )}
+
+                    {company.status === "above_parity" &&
+                      company.unrealizedPnlUsd !== null && (
+                        <span className="text-[11px] text-positive">
+                          {fmtCompactUsd(company.unrealizedPnlUsd, {
+                            signed: true,
+                          })}
+                        </span>
+                      )}
+
+                    {company.status === "undisclosed" && (
+                      <span className="font-sans text-[11px] text-muted-foreground">
+                        Undisclosed
+                      </span>
+                    )}
+
+                    {company.status === "exited" && (
+                      <span className="font-sans text-[11px] text-caution">
+                        Exited
+                      </span>
                     )}
                   </div>
-                </div>
-
-                {/* Right Holdings + Status/P&L (isolated inside neutral slate column) */}
-                <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono tabular-nums">
-                  <span className="text-xs font-medium text-foreground">
-                    {company.status === "exited"
-                      ? "0 SOL"
-                      : fmtSol(company.totalHoldings, { compact: true })}
-                  </span>
-
-                  {company.status === "below_parity" &&
-                    company.unrealizedPnlUsd !== null && (
-                      <span className="text-[11px] font-medium text-parity-below">
-                        {fmtCompactUsd(company.unrealizedPnlUsd, {
-                          signed: true,
-                        })}
-                      </span>
-                    )}
-
-                  {company.status === "above_parity" &&
-                    company.unrealizedPnlUsd !== null && (
-                      <span className="text-[11px] font-medium text-parity-above">
-                        {fmtCompactUsd(company.unrealizedPnlUsd, {
-                          signed: true,
-                        })}
-                      </span>
-                    )}
-
-                  {company.status === "undisclosed" && (
-                    <span className="text-[10px] text-muted-foreground">
-                      Undisclosed
-                    </span>
-                  )}
-
-                  {company.status === "exited" && (
-                    <span className="text-[10px] text-parity-warn">
-                      Exited · 0 SOL
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })
-        )}
+                </button>
+              );
+            })
+          )}
+        </div>
       </div>
     </aside>
   );

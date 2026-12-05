@@ -2,11 +2,25 @@
 
 import { useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { ParityLockup } from "@/components/ParityMark";
 import {
-  computeProportionalColumns,
-  simulateParity,
-} from "@/lib/analytics/parity";
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ParityLockup } from "@/components/ParityMark";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { Separator } from "@/components/ui/separator";
+import { simulateParity } from "@/lib/analytics/parity";
 import {
   fmtCompactUsd,
   fmtExactUsd,
@@ -20,17 +34,12 @@ interface EmbedParityViewProps {
   initialData: TreasuryOverviewPayload;
 }
 
-const W = 760;
-const H = 290;
-const PAD_L = 50;
-const PAD_R = 16;
-const PAD_T = 22;
-const PAD_B = 52;
-const PLOT_W = W - PAD_L - PAD_R;
-const HORIZON_Y = 122;
-const NEUTRAL_GAP = 7;
-const MAX_UP = HORIZON_Y - PAD_T - NEUTRAL_GAP;
-const MAX_DOWN = H - PAD_B - HORIZON_Y - NEUTRAL_GAP;
+const CHART_CONFIG: ChartConfig = {
+  pnlPct: {
+    label: "Return vs break-even",
+    color: "var(--positive)",
+  },
+};
 
 export function EmbedParityView({ initialData }: EmbedParityViewProps) {
   const [simPrice, setSimPrice] = useState<number>(() =>
@@ -53,26 +62,29 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
     ]
   );
 
-  const columns = useMemo(
+  const chartData = useMemo(
     () =>
-      computeProportionalColumns(
-        snapshot.disclosedCompanies,
-        PLOT_W,
-        8,
-        "weighted",
-        52
-      ),
+      [...snapshot.disclosedCompanies]
+        .sort((a, b) => b.totalHoldings - a.totalHoldings)
+        .map((c) => ({
+          ticker: c.symbol.split(".")[0] || c.symbol,
+          name: c.name,
+          pnlPct: Number((c.unrealizedPnlPct ?? 0).toFixed(1)),
+          pnlUsd: c.unrealizedPnlUsd ?? 0,
+          breakEvenUsd: c.breakEvenUsd ?? 0,
+        })),
     [snapshot.disclosedCompanies]
   );
 
-  const maxGainPct = useMemo(() => {
-    let m = 100;
-    for (const col of columns) {
-      const p = col.company.unrealizedPnlPct ?? 0;
-      if (p > m) m = Math.ceil(p / 50) * 50;
+  const yDomain = useMemo<[number, number]>(() => {
+    let maxVal = 40;
+    let minVal = -100;
+    for (const d of chartData) {
+      if (d.pnlPct > maxVal) maxVal = d.pnlPct;
+      if (d.pnlPct < minVal) minVal = d.pnlPct;
     }
-    return m;
-  }, [columns]);
+    return [Math.min(-100, Math.floor(minVal / 25) * 25), Math.max(50, Math.ceil(maxVal / 25) * 25)];
+  }, [chartData]);
 
   const presets = [
     { label: "Spot", value: Number(initialData.solPriceUsd.toFixed(2)) },
@@ -84,20 +96,20 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
   const isPositive = snapshot.disclosedUnrealizedPnlUsd >= 0;
 
   return (
-    <main className="flex min-h-screen flex-col justify-between bg-[#070b0e] p-4 text-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+    <main className="flex min-h-screen flex-col justify-between gap-4 bg-background p-4 text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <ParityLockup markSize={20} wordmarkClassName="text-base" />
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+          <ParityLockup markSize={18} wordmarkClassName="text-sm" />
+          <Separator orientation="vertical" className="h-4" />
+          <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums">
             <span className="text-muted-foreground">SOL</span>
-            <span className="font-semibold text-foreground">
+            <span className="font-medium text-foreground">
               {fmtExactUsd(simPrice)}
             </span>
             <span
               className={cn(
-                "font-semibold",
-                isPositive ? "text-parity-above" : "text-parity-below"
+                "font-medium",
+                isPositive ? "text-positive" : "text-negative"
               )}
             >
               {fmtCompactUsd(snapshot.disclosedUnrealizedPnlUsd, {
@@ -112,168 +124,124 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
           {presets.map((p) => {
             const active = Math.abs(simPrice - p.value) < 0.75;
             return (
-              <button
+              <Button
                 key={p.label}
                 type="button"
+                variant={active ? "secondary" : "ghost"}
+                size="sm"
                 onClick={() => setSimPrice(p.value)}
-                className={cn(
-                  "rounded border px-2 py-0.5 font-mono text-[11px] tabular-nums transition-colors",
-                  active
-                    ? "border-foreground/35 bg-secondary text-foreground"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground"
-                )}
+                className="h-7 px-2 font-mono text-xs tabular-nums"
               >
                 {p.label}
-              </button>
+              </Button>
             );
           })}
         </div>
       </div>
 
-      <div className="my-3 flex flex-1 flex-col justify-center rounded-lg border border-border bg-[#0b1013] p-3">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="h-auto w-full select-none"
-          role="img"
-          aria-label="Embeddable Parity Solana corporate treasury break-even chart"
+      <Card className="flex flex-1 flex-col justify-center rounded-xl border border-border bg-card p-4 shadow-none">
+        <ChartContainer
+          config={CHART_CONFIG}
+          className="aspect-auto h-[250px] w-full"
         >
-          {[
-            { y: PAD_T, label: `+${maxGainPct}%` },
-            { y: HORIZON_Y + NEUTRAL_GAP + MAX_DOWN * 0.5, label: "-50%" },
-            { y: HORIZON_Y + NEUTRAL_GAP + MAX_DOWN, label: "-100%" },
-          ].map((tick) => (
-            <g key={tick.label}>
-              <line
-                x1={PAD_L}
-                x2={W - PAD_R}
-                y1={tick.y}
-                y2={tick.y}
-                stroke="rgba(241,243,245,0.07)"
-                strokeDasharray="3 4"
-              />
-              <text
-                x={PAD_L - 8}
-                y={tick.y + 3.5}
-                textAnchor="end"
-                fill="#788086"
-                fontSize="10"
-                fontFamily="var(--font-jetbrains-mono), monospace"
-              >
-                {tick.label}
-              </text>
-            </g>
-          ))}
-
-          {/* Neutral dark buffer separating Arctic Cyan datum from Rose/Emerald bars */}
-          <rect
-            x={PAD_L}
-            y={HORIZON_Y - NEUTRAL_GAP}
-            width={PLOT_W}
-            height={NEUTRAL_GAP * 2}
-            fill="#070b0e"
-          />
-          <line
-            x1={PAD_L}
-            x2={W - PAD_R}
-            y1={HORIZON_Y}
-            y2={HORIZON_Y}
-            stroke="#3ea9cb"
-            strokeWidth="1.5"
-            strokeDasharray="6 4"
-          />
-          <text
-            x={PAD_L - 8}
-            y={HORIZON_Y + 3.5}
-            textAnchor="end"
-            fill="#54bcdf"
-            fontSize="10"
-            fontWeight="600"
-            fontFamily="var(--font-jetbrains-mono), monospace"
+          <BarChart
+            data={chartData}
+            margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
+            barCategoryGap="20%"
           >
-            1.00x
-          </text>
-
-          {columns.map((col) => {
-            const c = col.company;
-            const pct = c.unrealizedPnlPct ?? 0;
-            const isAbove = pct >= 0;
-            const x = PAD_L + col.x;
-            const w = col.width;
-            const cx = x + w / 2;
-            const barH = Math.max(
-              8,
-              isAbove
-                ? (Math.min(maxGainPct, pct) / maxGainPct) * MAX_UP
-                : (Math.min(100, Math.abs(pct)) / 100) * MAX_DOWN
-            );
-            const barY = isAbove
-              ? HORIZON_Y - NEUTRAL_GAP - barH
-              : HORIZON_Y + NEUTRAL_GAP;
-            const ticker = c.symbol.split(".")[0] || c.symbol;
-
-            return (
-              <g key={c.symbol}>
-                <rect
-                  x={x}
-                  y={barY}
-                  width={w}
-                  height={barH}
-                  rx="3"
-                  fill={isAbove ? "#3fc6a0" : "#fb7185"}
-                  fillOpacity={isAbove ? 0.88 : 0.78}
+            <CartesianGrid
+              strokeDasharray="3 4"
+              vertical={false}
+              stroke="rgba(237, 237, 237, 0.06)"
+            />
+            <XAxis
+              dataKey="ticker"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tick={{
+                fill: "#a1a1a6",
+                fontFamily: "var(--font-geist-mono), monospace",
+                fontSize: 11,
+              }}
+            />
+            <YAxis
+              domain={yDomain}
+              tickLine={false}
+              axisLine={false}
+              width={48}
+              tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
+              tick={{
+                fill: "#8e8e93",
+                fontFamily: "var(--font-geist-mono), monospace",
+                fontSize: 11,
+              }}
+            />
+            <ReferenceLine
+              y={0}
+              stroke="rgba(237, 237, 237, 0.3)"
+              strokeDasharray="4 4"
+            />
+            <ChartTooltip
+              cursor={{ fill: "rgba(237, 237, 237, 0.04)" }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload as {
+                  name: string;
+                  pnlPct: number;
+                  pnlUsd: number;
+                  breakEvenUsd: number;
+                };
+                return (
+                  <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg">
+                    <div className="font-medium text-foreground">{d.name}</div>
+                    <div className="mt-1 font-mono text-muted-foreground">
+                      Break-even {fmtExactUsd(d.breakEvenUsd)}
+                    </div>
+                    <div
+                      className={cn(
+                        "font-mono font-medium",
+                        d.pnlPct >= 0 ? "text-positive" : "text-negative"
+                      )}
+                    >
+                      {fmtCompactUsd(d.pnlUsd, { signed: true })} (
+                      {fmtPct(d.pnlPct, { signed: true })})
+                    </div>
+                  </div>
+                );
+              }}
+            />
+            <Bar
+              dataKey="pnlPct"
+              radius={[4, 4, 4, 4]}
+              maxBarSize={56}
+              isAnimationActive={false}
+            >
+              {chartData.map((row) => (
+                <Cell
+                  key={row.ticker}
+                  fill={row.pnlPct >= 0 ? "var(--positive)" : "var(--negative)"}
+                  fillOpacity={0.85}
                 />
-                <text
-                  x={cx}
-                  y={isAbove ? barY - 6 : barY + barH + 13}
-                  textAnchor="middle"
-                  fill={isAbove ? "#3fc6a0" : "#fb7185"}
-                  fontSize="10"
-                  fontWeight="600"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
-                >
-                  {fmtPct(pct, { signed: true, decimals: 0 })}
-                </text>
-                <text
-                  x={cx}
-                  y={H - 24}
-                  textAnchor="middle"
-                  fill="#f1f3f5"
-                  fontSize="10"
-                  fontWeight="600"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
-                >
-                  {ticker}
-                </text>
-                <text
-                  x={cx}
-                  y={H - 10}
-                  textAnchor="middle"
-                  fill="#9ea2a5"
-                  fontSize="9"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
-                >
-                  {fmtExactUsd(c.breakEvenUsd, 0)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+              ))}
+            </Bar>
+          </BarChart>
+        </ChartContainer>
+      </Card>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+      <footer className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
         <span>
-          Wtd Parity {fmtExactUsd(snapshot.weightedBreakEvenUsd)} (
-          {fmtParityRatio(snapshot.weightedParityRatio)}) · Data via CoinGecko
-          API
+          Weighted parity {fmtExactUsd(snapshot.weightedBreakEvenUsd)} (
+          {fmtParityRatio(snapshot.weightedParityRatio)}) via CoinGecko API
         </span>
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-parity-cyan hover:underline"
+          className="inline-flex items-center gap-1 text-foreground/90 hover:underline"
         >
-          Open Parity Workbench
-          <ExternalLink className="size-3" />
+          Open Parity
+          <ExternalLink className="size-3.5" strokeWidth={1.5} />
         </a>
       </footer>
     </main>

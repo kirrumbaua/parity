@@ -33,9 +33,7 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
   const [simulatedPrice, setSimulatedPrice] = useState<number>(() =>
     Number(initialData.solPriceUsd.toFixed(2))
   );
-  const [columnMode, setColumnMode] = useState<"weighted" | "equal">(
-    "weighted"
-  );
+  const [sortMode, setSortMode] = useState<"weighted" | "equal">("weighted");
   const [embedOpen, setEmbedOpen] = useState(false);
   const [threadOpen, setThreadOpen] = useState(false);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
@@ -109,7 +107,7 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
   async function handleExportPng() {
     setIsExporting(true);
     try {
-      await exportParityCardPng(snapshot, initialData.solPriceUsd, columnMode);
+      await exportParityCardPng(snapshot, initialData.solPriceUsd, sortMode);
     } finally {
       setIsExporting(false);
     }
@@ -126,7 +124,6 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
           solPriceUsd={initialData.solPriceUsd}
           solChange24hPct={initialData.solChange24hPct}
           supply={initialData.supply}
-          tier={initialData.tier}
           isExporting={isExporting}
           onExportPng={handleExportPng}
           onOpenEmbed={() => setEmbedOpen(true)}
@@ -135,12 +132,12 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
           selectedSymbol={selectedCompany?.symbol}
         />
 
-        {/* Tab 1: Default 3-Pane Intelligence Workbench */}
+        {/* Tab 1: Overview 3-Pane Split Workbench */}
         <TabsContent
           value="workbench"
-          className="mt-0 flex-1 xl:h-[calc(100vh-52px)] xl:overflow-hidden"
+          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
         >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[296px_minmax(0,1fr)_356px]">
+          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[292px_minmax(0,1fr)_344px]">
             <EntityRail
               companies={snapshot.companies}
               selectedKey={selectedKey}
@@ -156,10 +153,10 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
                 snapshot={snapshot}
                 spotPriceUsd={initialData.solPriceUsd}
                 simulatedPrice={simulatedPrice}
-                columnMode={columnMode}
+                sortMode={sortMode}
                 selectedKey={selectedKey}
                 onChangeSimulatedPrice={setSimulatedPrice}
-                onChangeColumnMode={setColumnMode}
+                onChangeSortMode={setSortMode}
                 onSelectCompany={handleSelectCompany}
               />
             </div>
@@ -175,16 +172,15 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
           </div>
         </TabsContent>
 
-        {/* Tab 2: 365-Day Corporate Filings & Capitulation Timeline */}
+        {/* Tab 2: 365-Day Filings & Capitulation Timeline */}
         <TabsContent
           value="filings"
-          className="mt-0 flex-1 xl:h-[calc(100vh-52px)] xl:overflow-hidden"
+          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
         >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_356px]">
+          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_344px]">
             <FilingsView
               priceHistory365d={initialData.priceHistory365d}
               filings={initialData.timelineFilings}
-              companies={snapshot.companies}
               weightedBreakEvenUsd={snapshot.weightedBreakEvenUsd}
               onSelectEntityId={handleSelectEntityId}
             />
@@ -199,12 +195,12 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
           </div>
         </TabsContent>
 
-        {/* Tab 3: On-Chain DEX Depth & Complete 24-Entity Ledger */}
+        {/* Tab 3: On-Chain DEX Depth & 24-Entity Ledger */}
         <TabsContent
           value="liquidity"
-          className="mt-0 flex-1 xl:h-[calc(100vh-52px)] xl:overflow-hidden"
+          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
         >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_356px]">
+          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_344px]">
             <LiquidityView
               snapshot={snapshot}
               topSolDexPools={initialData.topSolDexPools}
@@ -225,7 +221,7 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
         {/* Tab 4: Cross-Chain SOL vs ETH vs BTC Benchmarks */}
         <TabsContent
           value="crosschain"
-          className="mt-0 flex-1 xl:h-[calc(100vh-52px)] xl:overflow-hidden"
+          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col xl:h-full">
             <CrossChainView benchmarks={initialData.benchmarks} />
@@ -233,15 +229,15 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
         </TabsContent>
       </Tabs>
 
-      {/* Mobile & Tablet Dossier Drawer */}
+      {/* Mobile & Tablet Dossier Sheet */}
       <Sheet open={mobileInspectorOpen} onOpenChange={setMobileInspectorOpen}>
         <SheetContent
           side="right"
-          className="w-full max-w-[380px] border-l border-border bg-[#0b1013] p-0 sm:max-w-[400px]"
+          className="w-full max-w-[380px] border-l border-border bg-surface-deep p-0 sm:max-w-[400px]"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>
-              {selectedCompany?.name ?? "Corporate Dossier"}
+              {selectedCompany?.name ?? "Company dossier"}
             </SheetTitle>
             <SheetDescription>
               Primary SEC and investor-relations SOL filings

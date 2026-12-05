@@ -9,14 +9,9 @@ export const PARITY_LOWER_ARC_PATH =
 interface ParityMarkProps {
   className?: string;
   size?: number;
-  monochrome?: boolean;
 }
 
-export function ParityMark({
-  className,
-  size = 24,
-  monochrome = false,
-}: ParityMarkProps) {
+export function ParityMark({ className, size = 20 }: ParityMarkProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -26,14 +21,8 @@ export function ParityMark({
       aria-hidden="true"
       className={cn("shrink-0", className)}
     >
-      <path
-        d={PARITY_UPPER_ARC_PATH}
-        fill={monochrome ? "currentColor" : "#3ea9cb"}
-      />
-      <path
-        d={PARITY_LOWER_ARC_PATH}
-        fill={monochrome ? "currentColor" : "#f1f3f5"}
-      />
+      <path d={PARITY_UPPER_ARC_PATH} fill="#ededed" />
+      <path d={PARITY_LOWER_ARC_PATH} fill="#ededed" fillOpacity="0.46" />
     </svg>
   );
 }
@@ -46,7 +35,7 @@ interface ParityLockupProps {
 
 export function ParityLockup({
   className,
-  markSize = 22,
+  markSize = 20,
   wordmarkClassName,
 }: ParityLockupProps) {
   return (
@@ -54,7 +43,7 @@ export function ParityLockup({
       <ParityMark size={markSize} />
       <span
         className={cn(
-          "font-display text-[17px] font-bold tracking-[-0.02em] text-foreground leading-none",
+          "font-sans text-[16px] font-semibold tracking-[-0.015em] text-foreground leading-none",
           wordmarkClassName
         )}
       >
