@@ -185,7 +185,7 @@ export function EntityRail({
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono tabular-nums">
+                  <div className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
                     <span className="text-xs font-medium text-foreground">
                       {company.status === "exited"
                         ? "0 SOL"
@@ -194,7 +194,7 @@ export function EntityRail({
 
                     {company.status === "below_parity" &&
                       company.unrealizedPnlUsd !== null && (
-                        <span className="text-[11px] text-negative">
+                        <span className="text-[11px] font-medium text-negative">
                           {fmtCompactUsd(company.unrealizedPnlUsd, {
                             signed: true,
                           })}
@@ -203,7 +203,7 @@ export function EntityRail({
 
                     {company.status === "above_parity" &&
                       company.unrealizedPnlUsd !== null && (
-                        <span className="text-[11px] text-positive">
+                        <span className="text-[11px] font-medium text-positive">
                           {fmtCompactUsd(company.unrealizedPnlUsd, {
                             signed: true,
                           })}
@@ -211,13 +211,13 @@ export function EntityRail({
                       )}
 
                     {company.status === "undisclosed" && (
-                      <span className="font-sans text-[11px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         Undisclosed
                       </span>
                     )}
 
                     {company.status === "exited" && (
-                      <span className="font-sans text-[11px] text-caution">
+                      <span className="text-[11px] text-caution">
                         Exited
                       </span>
                     )}

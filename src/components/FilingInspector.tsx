@@ -168,11 +168,11 @@ export function FilingInspector({
           </div>
         </div>
 
-        {/* Clean 2x2 Metrics Grid */}
+        {/* Clean 2x2 Metrics Grid (Inter tabular-nums figures, subtle IBM Plex Mono sub-captions) */}
         <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex flex-col gap-1 p-3">
             <span className="text-xs text-muted-foreground">Holdings</span>
-            <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium tabular-nums text-foreground">
               {isExited
                 ? "0 SOL"
                 : fmtSol(company.totalHoldings, { compact: true })}
@@ -186,7 +186,7 @@ export function FilingInspector({
             <span className="text-xs text-muted-foreground">
               {isExited ? "Historical basis" : "Cost basis"}
             </span>
-            <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium tabular-nums text-foreground">
               {isExited
                 ? fmtCompactUsd(company.historicalEntryValueUsd)
                 : company.entryValueUsd !== null
@@ -206,7 +206,7 @@ export function FilingInspector({
             <span className="text-xs text-muted-foreground">
               Value at {fmtExactUsd(simulatedPriceUsd, 0)}
             </span>
-            <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium tabular-nums text-foreground">
               {fmtCompactUsd(company.simulatedValueUsd)}
             </span>
             <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -222,7 +222,7 @@ export function FilingInspector({
             </span>
             <span
               className={cn(
-                "font-mono text-sm font-medium tabular-nums",
+                "text-[15px] font-medium tabular-nums",
                 isAbove && "text-positive",
                 isBelow && "text-negative",
                 (isUndisclosed || isExited) && "text-muted-foreground"
@@ -327,7 +327,7 @@ export function FilingInspector({
 
                     <span
                       className={cn(
-                        "font-mono text-xs font-medium tabular-nums",
+                        "text-xs font-medium tabular-nums",
                         isSell ? "text-negative" : "text-positive"
                       )}
                     >

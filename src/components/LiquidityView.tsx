@@ -94,21 +94,21 @@ export function LiquidityView({
           </p>
         </div>
 
-        <div className="flex items-center gap-5 font-mono tabular-nums">
+        <div className="flex items-center gap-5 tabular-nums">
           <div className="flex flex-col items-end gap-0.5">
-            <span className="font-sans text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               Top pools TVL
             </span>
-            <span className="text-base font-medium text-foreground">
+            <span className="text-lg font-medium text-foreground">
               {fmtCompactUsd(snapshot.topSolDexTvlUsd)}
             </span>
           </div>
           <Separator orientation="vertical" className="h-8" />
           <div className="flex flex-col items-end gap-0.5">
-            <span className="font-sans text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               Corporate overhang
             </span>
-            <span className="text-base font-medium text-foreground">
+            <span className="text-lg font-medium text-foreground">
               {fmtMultiple(snapshot.aggregateDexOverhangRatio)}
             </span>
           </div>
@@ -260,7 +260,7 @@ export function LiquidityView({
               </TableRow>
             </TableHeader>
 
-            <TableBody className="font-mono text-xs tabular-nums">
+            <TableBody className="text-xs tabular-nums">
               {rows.map((c) => {
                 const key = getCompanyKey(c);
                 const isSelected = key === selectedKey;

@@ -107,7 +107,7 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
               tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
               tick={{
                 fill: "#8e8e93",
-                fontFamily: "var(--font-geist-mono), monospace",
+                fontFamily: "var(--font-ibm-plex-mono), monospace",
                 fontSize: 11,
               }}
             />
@@ -119,7 +119,7 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
               width={118}
               tick={{
                 fill: "#ededed",
-                fontFamily: "var(--font-geist), sans-serif",
+                fontFamily: "var(--font-inter), sans-serif",
                 fontSize: 13,
               }}
             />
@@ -241,7 +241,7 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="font-mono text-xs tabular-nums">
+            <TableBody className="text-xs tabular-nums">
               {benchmarks.map((b) => (
                 <TableRow
                   key={b.chain}

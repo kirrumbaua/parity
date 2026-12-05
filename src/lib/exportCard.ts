@@ -86,7 +86,7 @@ export async function exportParityCardPng(
   ctx.restore();
 
   ctx.fillStyle = "#ededed";
-  ctx.font = '600 22px "Geist", system-ui, sans-serif';
+  ctx.font = '600 22px "Inter", system-ui, sans-serif';
   ctx.fillText("Parity", 86, 57);
 
   // Quiet right-aligned scenario text (zero neon badge)
@@ -96,14 +96,14 @@ export async function exportParityCardPng(
     : `SOL ${fmtExactUsd(snapshot.simulatedSolPriceUsd)} scenario`;
   ctx.textAlign = "right";
   ctx.fillStyle = "#a1a1a6";
-  ctx.font = '500 14px "Geist Mono", ui-monospace, monospace';
+  ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
   ctx.fillText(scenarioLabel, CARD_W - 48, 56);
 
   // Headline
   ctx.textAlign = "left";
   const headline = buildHeadline(snapshot, spotPriceUsd).replace(/\.$/, "");
   ctx.fillStyle = "#ededed";
-  ctx.font = '500 24px "Geist", system-ui, sans-serif';
+  ctx.font = '500 24px "Inter", system-ui, sans-serif';
   const lines = wrapLines(ctx, headline, CARD_W - 96);
   lines.forEach((line, idx) => {
     ctx.fillText(line, 48, 106 + idx * 32);
@@ -154,15 +154,15 @@ export async function exportParityCardPng(
     ctx.stroke();
 
     ctx.fillStyle = "#8e8e93";
-    ctx.font = '400 12px "Geist", system-ui, sans-serif';
+    ctx.font = '400 12px "Inter", system-ui, sans-serif';
     ctx.fillText(m.label, x + 16, stripY + 24);
 
     ctx.fillStyle = m.color;
-    ctx.font = '500 22px "Geist Mono", ui-monospace, monospace';
-    ctx.fillText(m.value, x + 16, stripY + 52);
+    ctx.font = '500 24px "Inter", system-ui, sans-serif';
+    ctx.fillText(m.value, x + 16, stripY + 53);
 
     ctx.fillStyle = "#8e8e93";
-    ctx.font = '400 11px "Geist Mono", ui-monospace, monospace';
+    ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
     ctx.fillText(m.sub, x + 16, stripY + 71);
   });
 
@@ -178,11 +178,11 @@ export async function exportParityCardPng(
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#ededed";
-  ctx.font = '500 14px "Geist", system-ui, sans-serif';
+  ctx.font = '500 14px "Inter", system-ui, sans-serif';
   ctx.fillText("Break-even dislocation by company", 68, panelY + 28);
 
   ctx.textAlign = "right";
-  ctx.font = '400 12px "Geist", system-ui, sans-serif';
+  ctx.font = '400 12px "Inter", system-ui, sans-serif';
   ctx.fillStyle = "#4cc38a";
   ctx.fillText("Above parity", CARD_W - 170, panelY + 28);
   ctx.fillStyle = "#e5484d";
@@ -216,7 +216,7 @@ export async function exportParityCardPng(
   const zeroY = yForPct(0);
 
   // Subtle horizontal gridlines
-  ctx.font = '400 11px "Geist Mono", ui-monospace, monospace';
+  ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = "right";
   for (const tick of [maxGain, 0, -50, -100]) {
     const y = yForPct(tick);
@@ -257,7 +257,7 @@ export async function exportParityCardPng(
     ctx.globalAlpha = 1;
 
     ctx.fillStyle = isPos ? "#4cc38a" : "#e5484d";
-    ctx.font = '500 12px "Geist Mono", ui-monospace, monospace';
+    ctx.font = '500 12px "Inter", system-ui, sans-serif';
     ctx.fillText(
       fmtPct(pct, { signed: true, decimals: 0 }),
       cx,
@@ -266,18 +266,18 @@ export async function exportParityCardPng(
 
     const ticker = c.symbol.split(".")[0] || c.symbol;
     ctx.fillStyle = "#ededed";
-    ctx.font = '500 12px "Geist Mono", ui-monospace, monospace';
+    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
     ctx.fillText(ticker, cx, panelY + panelH - 22);
 
     ctx.fillStyle = "#8e8e93";
-    ctx.font = '400 11px "Geist Mono", ui-monospace, monospace';
+    ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
     ctx.fillText(fmtExactUsd(c.breakEvenUsd, 0), cx, panelY + panelH - 8);
   });
 
   // Clean footer attribution (zero middots)
   ctx.textAlign = "left";
   ctx.fillStyle = "#8e8e93";
-  ctx.font = '400 12px "Geist Mono", ui-monospace, monospace';
+  ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
   ctx.fillText(
     `${snapshot.disclosedCount} active disclosing charted. ${snapshot.undisclosedCount} undisclosed and ${snapshot.exitedCount} exited excluded.`,
     48,

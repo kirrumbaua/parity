@@ -187,7 +187,7 @@ export function FilingsView({
                 }
                 tick={{
                   fill: "#8e8e93",
-                  fontFamily: "var(--font-geist-mono), monospace",
+                  fontFamily: "var(--font-ibm-plex-mono), monospace",
                   fontSize: 11,
                 }}
               />
@@ -199,7 +199,7 @@ export function FilingsView({
                 tickFormatter={(v: number) => `$${v}`}
                 tick={{
                   fill: "#8e8e93",
-                  fontFamily: "var(--font-geist-mono), monospace",
+                  fontFamily: "var(--font-ibm-plex-mono), monospace",
                   fontSize: 11,
                 }}
               />
@@ -213,7 +213,7 @@ export function FilingsView({
                     position: "insideTopRight",
                     fill: "#a1a1a6",
                     fontSize: 11,
-                    fontFamily: "var(--font-geist-mono), monospace",
+                    fontFamily: "var(--font-ibm-plex-mono), monospace",
                   }}
                 />
               )}

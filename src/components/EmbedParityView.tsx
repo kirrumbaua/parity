@@ -101,7 +101,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
         <div className="flex items-center gap-3">
           <ParityLockup markSize={18} wordmarkClassName="text-sm" />
           <Separator orientation="vertical" className="h-4" />
-          <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums">
+          <div className="flex items-center gap-2.5 text-xs tabular-nums">
             <span className="text-muted-foreground">SOL</span>
             <span className="font-medium text-foreground">
               {fmtExactUsd(simPrice)}
@@ -161,7 +161,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
               tickMargin={8}
               tick={{
                 fill: "#a1a1a6",
-                fontFamily: "var(--font-geist-mono), monospace",
+                fontFamily: "var(--font-ibm-plex-mono), monospace",
                 fontSize: 11,
               }}
             />
@@ -173,7 +173,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
               tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
               tick={{
                 fill: "#8e8e93",
-                fontFamily: "var(--font-geist-mono), monospace",
+                fontFamily: "var(--font-ibm-plex-mono), monospace",
                 fontSize: 11,
               }}
             />

@@ -48,7 +48,7 @@ export function CommandBar({
             className="hidden h-4 sm:block"
           />
 
-          <div className="hidden items-center gap-4 font-mono text-xs tabular-nums text-muted-foreground sm:flex">
+          <div className="hidden items-center gap-4 text-xs tabular-nums text-muted-foreground sm:flex">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground">SOL</span>
               <span className="font-medium text-foreground">
@@ -56,6 +56,7 @@ export function CommandBar({
               </span>
               <span
                 className={cn(
+                  "font-mono",
                   isUp ? "text-positive" : "text-negative"
                 )}
               >
@@ -65,11 +66,11 @@ export function CommandBar({
 
             <div className="hidden items-center gap-2 lg:flex">
               <span className="text-muted-foreground">Supply</span>
-              <span className="text-foreground/90">
+              <span className="font-medium text-foreground/90">
                 {fmtSol(supply.circulatingSol, { compact: true })}
               </span>
               {supply.epoch !== null && (
-                <span className="text-muted-foreground">
+                <span className="font-mono text-muted-foreground">
                   Epoch {supply.epoch}
                 </span>
               )}

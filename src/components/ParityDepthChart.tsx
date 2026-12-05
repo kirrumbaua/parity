@@ -187,14 +187,14 @@ export function ParityDepthChart({
         </p>
       </div>
 
-      {/* 4 Clean Rolling Stat Cards (Numbers Only, Equal Height) */}
+      {/* 4 Clean Rolling Stat Cards (Inter tabular-nums hero figures, subtle IBM Plex Mono captions) */}
       <NumberFlowGroup>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 shadow-none">
+          <Card className="flex flex-col justify-between gap-2.5 rounded-xl border border-border bg-card p-4 shadow-none">
             <span className="text-xs text-muted-foreground">
               Corporate holdings
             </span>
-            <div className="font-mono text-2xl font-medium tracking-[-0.02em] tabular-nums text-foreground">
+            <div className="text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums text-foreground">
               <NumberFlow
                 value={totalValCompact.value}
                 prefix="$"
@@ -205,19 +205,19 @@ export function ParityDepthChart({
                 }}
               />
             </div>
-            <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
               {fmtSol(snapshot.totalHoldingsSol, { compact: true })} (
               {fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })})
             </span>
           </Card>
 
-          <Card className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 shadow-none">
+          <Card className="flex flex-col justify-between gap-2.5 rounded-xl border border-border bg-card p-4 shadow-none">
             <span className="text-xs text-muted-foreground">
               Disclosed P&amp;L
             </span>
             <div
               className={cn(
-                "font-mono text-2xl font-medium tracking-[-0.02em] tabular-nums",
+                "text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums",
                 pnlPositive ? "text-positive" : "text-negative"
               )}
             >
@@ -231,17 +231,17 @@ export function ParityDepthChart({
                 }}
               />
             </div>
-            <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
               {fmtPct(snapshot.disclosedUnrealizedPnlPct, { signed: true })}{" "}
               ({snapshot.disclosedCount} firms)
             </span>
           </Card>
 
-          <Card className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 shadow-none">
+          <Card className="flex flex-col justify-between gap-2.5 rounded-xl border border-border bg-card p-4 shadow-none">
             <span className="text-xs text-muted-foreground">
               Weighted parity
             </span>
-            <div className="font-mono text-2xl font-medium tracking-[-0.02em] tabular-nums text-foreground">
+            <div className="text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums text-foreground">
               {snapshot.weightedBreakEvenUsd !== null ? (
                 <NumberFlow
                   value={snapshot.weightedBreakEvenUsd}
@@ -255,16 +255,16 @@ export function ParityDepthChart({
                 "--"
               )}
             </div>
-            <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
               {fmtParityRatio(snapshot.weightedParityRatio)} parity ratio
             </span>
           </Card>
 
-          <Card className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 shadow-none">
+          <Card className="flex flex-col justify-between gap-2.5 rounded-xl border border-border bg-card p-4 shadow-none">
             <span className="text-xs text-muted-foreground">
               DEX exit overhang
             </span>
-            <div className="font-mono text-2xl font-medium tracking-[-0.02em] tabular-nums text-foreground">
+            <div className="text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums text-foreground">
               {snapshot.aggregateDexOverhangRatio !== null ? (
                 <NumberFlow
                   value={snapshot.aggregateDexOverhangRatio}
@@ -280,7 +280,7 @@ export function ParityDepthChart({
                 "--"
               )}
             </div>
-            <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
               vs {fmtCompactUsd(snapshot.topSolDexTvlUsd)} DEX TVL
             </span>
           </Card>
@@ -352,8 +352,8 @@ export function ParityDepthChart({
                 tickMargin={10}
                 tick={{
                   fill: "#a1a1a6",
-                  fontFamily: "var(--font-geist-mono), monospace",
-                  fontSize: 12,
+                  fontFamily: "var(--font-ibm-plex-mono), monospace",
+                  fontSize: 11,
                 }}
               />
               <YAxis
@@ -363,7 +363,7 @@ export function ParityDepthChart({
                 width={52}
                 tick={{
                   fill: "#8e8e93",
-                  fontFamily: "var(--font-geist-mono), monospace",
+                  fontFamily: "var(--font-ibm-plex-mono), monospace",
                   fontSize: 11,
                 }}
                 tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
@@ -472,7 +472,7 @@ export function ParityDepthChart({
               <span className="text-xs text-muted-foreground">
                 Simulate SOL price
               </span>
-              <span className="font-mono text-sm font-medium tabular-nums text-foreground">
+              <span className="text-[15px] font-medium tabular-nums text-foreground">
                 <NumberFlow
                   value={simulatedPrice}
                   prefix="$"
