@@ -13,7 +13,6 @@ import {
 } from "recharts";
 import { ParityLockup } from "@/components/ParityMark";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
@@ -83,7 +82,10 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
       if (d.pnlPct > maxVal) maxVal = d.pnlPct;
       if (d.pnlPct < minVal) minVal = d.pnlPct;
     }
-    return [Math.min(-100, Math.floor(minVal / 25) * 25), Math.max(50, Math.ceil(maxVal / 25) * 25)];
+    return [
+      Math.min(-100, Math.floor(minVal / 25) * 25),
+      Math.max(50, Math.ceil(maxVal / 25) * 25),
+    ];
   }, [chartData]);
 
   const presets = [
@@ -96,12 +98,12 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
   const isPositive = snapshot.disclosedUnrealizedPnlUsd >= 0;
 
   return (
-    <main className="flex min-h-screen flex-col justify-between gap-4 bg-background p-4 text-foreground">
+    <main className="flex min-h-screen flex-col justify-between gap-4 bg-background p-5 text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <ParityLockup markSize={18} wordmarkClassName="text-sm" />
           <Separator orientation="vertical" className="h-4" />
-          <div className="flex items-center gap-2.5 text-xs tabular-nums">
+          <div className="flex items-center gap-2 text-xs tabular-nums">
             <span className="text-muted-foreground">SOL</span>
             <span className="font-medium text-foreground">
               {fmtExactUsd(simPrice)}
@@ -130,7 +132,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
                 variant={active ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setSimPrice(p.value)}
-                className="h-7 px-2 font-mono text-xs tabular-nums"
+                className="h-7 px-2 text-xs tabular-nums"
               >
                 {p.label}
               </Button>
@@ -139,14 +141,16 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
         </div>
       </div>
 
-      <Card className="flex flex-1 flex-col justify-center rounded-xl border border-border bg-card p-4 shadow-none">
+      <Separator />
+
+      <div className="flex flex-1 flex-col justify-center">
         <ChartContainer
           config={CHART_CONFIG}
-          className="aspect-auto h-[250px] w-full"
+          className="aspect-auto h-[260px] w-full"
         >
           <BarChart
             data={chartData}
-            margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
+            margin={{ top: 10, right: 8, left: -8, bottom: 0 }}
             barCategoryGap="20%"
           >
             <CartesianGrid
@@ -161,7 +165,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
               tickMargin={8}
               tick={{
                 fill: "#a1a1a6",
-                fontFamily: "var(--font-ibm-plex-mono), monospace",
+                fontFamily: "var(--font-inter), sans-serif",
                 fontSize: 11,
               }}
             />
@@ -173,7 +177,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
               tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
               tick={{
                 fill: "#8e8e93",
-                fontFamily: "var(--font-ibm-plex-mono), monospace",
+                fontFamily: "var(--font-inter), sans-serif",
                 fontSize: 11,
               }}
             />
@@ -193,14 +197,14 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
                   breakEvenUsd: number;
                 };
                 return (
-                  <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg">
+                  <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs tabular-nums shadow-lg">
                     <div className="font-medium text-foreground">{d.name}</div>
-                    <div className="mt-1 font-mono text-muted-foreground">
+                    <div className="mt-1 text-muted-foreground">
                       Break-even {fmtExactUsd(d.breakEvenUsd)}
                     </div>
                     <div
                       className={cn(
-                        "font-mono font-medium",
+                        "font-medium",
                         d.pnlPct >= 0 ? "text-positive" : "text-negative"
                       )}
                     >
@@ -213,8 +217,9 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
             />
             <Bar
               dataKey="pnlPct"
-              radius={[4, 4, 4, 4]}
+              radius={[5, 5, 5, 5]}
               maxBarSize={56}
+              minPointSize={4}
               isAnimationActive={false}
             >
               {chartData.map((row) => (
@@ -227,9 +232,11 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
             </Bar>
           </BarChart>
         </ChartContainer>
-      </Card>
+      </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+      <Separator />
+
+      <footer className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
         <span>
           Weighted parity {fmtExactUsd(snapshot.weightedBreakEvenUsd)} (
           {fmtParityRatio(snapshot.weightedParityRatio)}) via CoinGecko API

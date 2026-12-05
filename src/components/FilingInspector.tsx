@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ExternalLink } from "lucide-react";
+import { AlertCircle, ArrowUpRight, ExternalLink } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -22,6 +23,7 @@ interface FilingInspectorProps {
   preloadedFilings: TreasuryFiling[];
   entityIdsWithPreload: Set<string>;
   simulatedPriceUsd: number;
+  onJumpToSkyAi?: () => void;
   className?: string;
 }
 
@@ -36,6 +38,7 @@ export function FilingInspector({
   preloadedFilings,
   entityIdsWithPreload,
   simulatedPriceUsd,
+  onJumpToSkyAi,
   className,
 }: FilingInspectorProps) {
   const [remoteState, setRemoteState] = useState<RemoteFilingState | null>(
@@ -107,7 +110,7 @@ export function FilingInspector({
       <aside
         aria-label="Company dossier"
         className={cn(
-          "flex flex-col items-center justify-center border-l border-border bg-surface-deep p-6 text-center text-sm text-muted-foreground",
+          "flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground",
           className
         )}
       >
@@ -120,6 +123,9 @@ export function FilingInspector({
   const isBelow = company.status === "below_parity";
   const isExited = company.status === "exited";
   const isUndisclosed = company.status === "undisclosed";
+  const isAlreadySkyAi =
+    company.entityId === "sharps-technology" ||
+    company.symbol.toUpperCase() === "SKYA.US";
 
   const statusDotClass = isAbove
     ? "bg-positive"
@@ -139,61 +145,59 @@ export function FilingInspector({
 
   return (
     <aside
-      aria-label="Company dossier and filings"
+      aria-label="Company dossier and SEC disclosures"
       className={cn(
-        "flex flex-col bg-surface-deep xl:h-full xl:border-l xl:border-border xl:overflow-hidden",
+        "flex flex-col overflow-hidden rounded-2xl border border-border bg-card",
         className
       )}
     >
       {/* Dossier Header */}
-      <div className="flex flex-col gap-4 p-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="truncate text-base font-medium text-foreground">
-            {company.name}
-          </h2>
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-mono text-muted-foreground">
-              <span>{company.symbol}</span>
-              <span>{company.country}</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              {company.symbol} {company.country}
+            </span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums text-foreground/90">
               <span
                 className={cn("size-1.5 shrink-0 rounded-full", statusDotClass)}
                 aria-hidden="true"
               />
-              <span className="font-mono tabular-nums text-foreground/90">
-                {statusText}
-              </span>
-            </div>
+              {statusText}
+            </span>
           </div>
+
+          <h2 className="text-lg font-medium tracking-[-0.015em] text-foreground">
+            {company.name}
+          </h2>
         </div>
 
-        {/* Clean 2x2 Metrics Grid (Inter tabular-nums figures, subtle IBM Plex Mono sub-captions) */}
-        <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex flex-col gap-1 p-3">
+        {/* Clean Hairline-Separated Key-Value Rows (Zero Inner Box-in-Box Cards) */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 tabular-nums">
+          <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">Holdings</span>
-            <span className="text-[15px] font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium text-foreground">
               {isExited
                 ? "0 SOL"
                 : fmtSol(company.totalHoldings, { compact: true })}
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {fmtPct(company.pctOfLiveSupply, { decimals: 3 })} supply
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 p-3">
+          <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">
               {isExited ? "Historical basis" : "Cost basis"}
             </span>
-            <span className="text-[15px] font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium text-foreground">
               {isExited
                 ? fmtCompactUsd(company.historicalEntryValueUsd)
                 : company.entryValueUsd !== null
                   ? fmtCompactUsd(company.entryValueUsd)
                   : "Undisclosed"}
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {isExited
                 ? "Excluded from active P&L"
                 : company.breakEvenUsd !== null
@@ -202,27 +206,27 @@ export function FilingInspector({
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 p-3">
+          <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">
               Value at {fmtExactUsd(simulatedPriceUsd, 0)}
             </span>
-            <span className="text-[15px] font-medium tabular-nums text-foreground">
+            <span className="text-[15px] font-medium text-foreground">
               {fmtCompactUsd(company.simulatedValueUsd)}
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {company.dexOverhangRatio !== null
-                ? `${fmtMultiple(company.dexOverhangRatio)} top DEX TVL`
+                ? `${fmtMultiple(company.dexOverhangRatio)} DEX TVL`
                 : "No overhang"}
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 p-3">
+          <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">
               Unrealized P&amp;L
             </span>
             <span
               className={cn(
-                "text-[15px] font-medium tabular-nums",
+                "text-[15px] font-medium",
                 isAbove && "text-positive",
                 isBelow && "text-negative",
                 (isUndisclosed || isExited) && "text-muted-foreground"
@@ -232,7 +236,7 @@ export function FilingInspector({
                 ? fmtCompactUsd(company.unrealizedPnlUsd, { signed: true })
                 : "--"}
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {company.unrealizedPnlPct !== null
                 ? fmtPct(company.unrealizedPnlPct, { signed: true })
                 : isExited
@@ -243,52 +247,48 @@ export function FilingInspector({
         </div>
 
         {isExited && (
-          <Alert className="rounded-xl border-border bg-card px-3.5 py-3">
+          <Alert className="rounded-xl border-border bg-background px-3.5 py-3">
             <AlertCircle className="size-4 text-caution" strokeWidth={1.5} />
             <AlertDescription className="text-xs leading-relaxed text-muted-foreground">
               Holdings dropped to 0 SOL after full liquidation. Historical cost
-              basis stays auditable here and is excluded from active corporate
-              P&amp;L.
+              basis stays auditable here and is excluded from active P&amp;L.
             </AlertDescription>
           </Alert>
         )}
       </div>
 
-      <Separator />
-
       {/* Disclosures Header */}
-      <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex items-center justify-between px-5 pb-2.5">
         <h3 className="text-[13px] font-medium text-foreground">
-          Primary disclosures
+          Primary SEC and IR filings
         </h3>
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {needsRemoteFetch ? "Loading" : `${activeFilings.length} events`}
         </span>
       </div>
 
       <Separator />
 
-      {/* Disclosures Stream (Quiet Dot + Plain Text, Zero Colored Pill Boxes) */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden">
+      {/* Disclosures Feed */}
+      <div className="max-h-[340px] flex-1 overflow-y-auto overflow-x-hidden">
         {needsRemoteFetch ? (
-          <div className="flex flex-col gap-3 p-4">
-            <Skeleton className="h-16 w-full rounded-lg" />
-            <Skeleton className="h-16 w-full rounded-lg" />
-            <Skeleton className="h-16 w-full rounded-lg" />
+          <div className="flex flex-col gap-3 p-5">
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
           </div>
         ) : activeError ? (
-          <div className="p-4 text-xs text-negative">
+          <div className="p-5 text-xs text-negative">
             Could not load filings ({activeError})
           </div>
         ) : activeFilings.length === 0 ? (
-          <div className="flex flex-col gap-1.5 p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="flex flex-col gap-1.5 p-5 text-xs leading-relaxed text-muted-foreground">
             <p className="font-medium text-foreground/90">
               No dated SOL transactions indexed yet
             </p>
             <p>
               CoinGecko tracks this company&apos;s aggregate SOL balance, while
-              individual SEC or investor-relations line items are not yet
-              indexed.
+              individual SEC or investor-relations entries are not yet indexed.
             </p>
           </div>
         ) : (
@@ -309,25 +309,28 @@ export function FilingInspector({
               return (
                 <div
                   key={filing.id}
-                  className="flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-card/60"
+                  className="flex flex-col gap-1.5 px-5 py-3.5 transition-colors hover:bg-secondary/45"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
                       <span
-                        className={cn("size-1.5 shrink-0 rounded-full", dotClass)}
+                        className={cn(
+                          "size-1.5 shrink-0 rounded-full",
+                          dotClass
+                        )}
                         aria-hidden="true"
                       />
                       <span className="font-medium text-foreground">
                         {label}
                       </span>
-                      <span className="font-mono tabular-nums text-muted-foreground">
+                      <span className="tabular-nums text-muted-foreground">
                         {fmtDateShort(filing.dateMs)}
                       </span>
                     </div>
 
                     <span
                       className={cn(
-                        "text-xs font-medium tabular-nums",
+                        "font-medium tabular-nums",
                         isSell ? "text-negative" : "text-positive"
                       )}
                     >
@@ -338,7 +341,7 @@ export function FilingInspector({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums text-muted-foreground">
+                  <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
                     <span>
                       {filing.impliedPriceUsd !== null
                         ? `Implied ${fmtExactUsd(filing.impliedPriceUsd)}`
@@ -347,7 +350,7 @@ export function FilingInspector({
                           : "Price undisclosed"}
                     </span>
                     <span>
-                      Bal{" "}
+                      Balance{" "}
                       {fmtSol(filing.holdingBalanceAfter, { compact: true })}
                     </span>
                   </div>
@@ -357,9 +360,12 @@ export function FilingInspector({
                       href={filing.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                      className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
                     >
-                      <ExternalLink className="size-3.5 shrink-0" strokeWidth={1.5} />
+                      <ExternalLink
+                        className="size-3.5 shrink-0"
+                        strokeWidth={1.5}
+                      />
                       <span className="truncate">
                         {filing.sourceHost ?? "Source filing"}
                       </span>
@@ -371,6 +377,28 @@ export function FilingInspector({
           </div>
         )}
       </div>
+
+      {/* Subtle Case-Study Shortcut to Verified SkyAI Liquidation */}
+      {onJumpToSkyAi && !isAlreadySkyAi && (
+        <>
+          <Separator />
+          <div className="flex items-center justify-between gap-2 bg-background/40 px-5 py-3">
+            <span className="text-xs text-muted-foreground">
+              Audit verified capitulation
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onJumpToSkyAi}
+              className="h-7 gap-1 px-2 text-xs font-medium text-foreground hover:bg-secondary"
+            >
+              SkyAI (-2.08M SOL)
+              <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
+            </Button>
+          </div>
+        </>
+      )}
     </aside>
   );
 }

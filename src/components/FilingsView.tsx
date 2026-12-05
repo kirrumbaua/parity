@@ -13,7 +13,6 @@ import {
 } from "recharts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
@@ -66,7 +65,6 @@ export function FilingsView({
   const chartSeries = useMemo(() => {
     return priceHistory365d.map((pt) => ({
       dateIso: pt.dateIso,
-      dateLabel: fmtDateShort(pt.timestampMs).replace(/, \d{4}$/, ""),
       priceUsd: pt.priceUsd,
     }));
   }, [priceHistory365d]);
@@ -126,141 +124,155 @@ export function FilingsView({
   }, [filings, filterType]);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-5 px-5 py-5 sm:px-6 xl:h-full xl:overflow-y-auto">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-medium tracking-[-0.025em] text-foreground sm:text-2xl">
+    <section
+      aria-label="Corporate filings timeline"
+      className="flex min-w-0 flex-col gap-7"
+    >
+      <div className="flex flex-col gap-2">
+        <span className="text-sm text-muted-foreground">
+          365-day disclosure history
+        </span>
+        <h1 className="text-2xl font-medium tracking-[-0.025em] text-foreground sm:text-3xl">
           Corporate entry and capitulation timeline
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Dated SEC and investor-relations disclosures plotted over 365 days of
-          CoinGecko SOL spot history
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Dated SEC and investor-relations transactions overlaid on daily
+          CoinGecko SOL spot history. Click any marker or disclosure row to
+          inspect the company dossier.
         </p>
       </div>
 
-      {/* Official shadcn ChartContainer + Recharts AreaChart */}
-      <Card className="flex shrink-0 flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-none">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-medium text-foreground">
-            SOL daily spot price with filing markers
+      {/* Open Full-Width Recharts AreaChart (Zero Card Wrapper) */}
+      <div className="flex flex-col gap-4 border-y border-border py-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="text-[13px] font-medium text-foreground">
+            SOL daily spot price with filing events
           </span>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-positive" />
               Buy filing
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-negative" />
-              Sell or exit
+              Sell or full exit
             </span>
           </div>
         </div>
 
         {chartSeries.length >= 2 ? (
-          <div className="h-[240px] w-full shrink-0">
+          <div className="h-[260px] w-full">
             <ChartContainer
               config={AREA_CONFIG}
               className="aspect-auto h-full w-full"
             >
-            <AreaChart
-              data={chartSeries}
-              margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
-            >
-              <defs>
-                <linearGradient id="paritySolArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ededed" stopOpacity={0.14} />
-                  <stop offset="95%" stopColor="#ededed" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid
-                strokeDasharray="3 4"
-                vertical={false}
-                stroke="rgba(237, 237, 237, 0.06)"
-              />
-              <XAxis
-                dataKey="dateIso"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={42}
-                tickFormatter={(val: string) =>
-                  fmtDateShort(val).replace(/, \d{4}$/, "")
-                }
-                tick={{
-                  fill: "#8e8e93",
-                  fontFamily: "var(--font-ibm-plex-mono), monospace",
-                  fontSize: 11,
-                }}
-              />
-              <YAxis
-                domain={[0, yMax]}
-                tickLine={false}
-                axisLine={false}
-                width={48}
-                tickFormatter={(v: number) => `$${v}`}
-                tick={{
-                  fill: "#8e8e93",
-                  fontFamily: "var(--font-ibm-plex-mono), monospace",
-                  fontSize: 11,
-                }}
-              />
-              {weightedBreakEvenUsd !== null && (
-                <ReferenceLine
-                  y={weightedBreakEvenUsd}
-                  stroke="rgba(237, 237, 237, 0.3)"
-                  strokeDasharray="4 4"
-                  label={{
-                    value: `Weighted break-even ${fmtExactUsd(weightedBreakEvenUsd, 0)}`,
-                    position: "insideTopRight",
-                    fill: "#a1a1a6",
+              <AreaChart
+                data={chartSeries}
+                margin={{ top: 10, right: 8, left: -8, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="paritySolArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#ededed" stopOpacity={0.14} />
+                    <stop offset="95%" stopColor="#ededed" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 4"
+                  vertical={false}
+                  stroke="rgba(237, 237, 237, 0.06)"
+                />
+                <XAxis
+                  dataKey="dateIso"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  minTickGap={42}
+                  tickFormatter={(val: string) =>
+                    fmtDateShort(val).replace(/, \d{4}$/, "")
+                  }
+                  tick={{
+                    fill: "#8e8e93",
+                    fontFamily: "var(--font-inter), sans-serif",
                     fontSize: 11,
-                    fontFamily: "var(--font-ibm-plex-mono), monospace",
                   }}
                 />
-              )}
-              <ChartTooltip
-                cursor={{ stroke: "rgba(237, 237, 237, 0.2)", strokeWidth: 1 }}
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const pt = payload[0].payload as {
-                    dateIso: string;
-                    priceUsd: number;
-                  };
-                  return (
-                    <div className="rounded-lg border border-border bg-popover px-3 py-2 font-mono text-xs shadow-lg">
-                      <div className="text-muted-foreground">
-                        {fmtDateShort(pt.dateIso)}
-                      </div>
-                      <div className="mt-0.5 font-medium text-foreground">
-                        SOL {fmtExactUsd(pt.priceUsd)}
-                      </div>
-                    </div>
-                  );
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="priceUsd"
-                stroke="#ededed"
-                strokeOpacity={0.75}
-                strokeWidth={1.75}
-                fill="url(#paritySolArea)"
-                isAnimationActive={false}
-              />
-              {markerDots.map((dot) => (
-                <ReferenceDot
-                  key={dot.id}
-                  x={dot.dateIso}
-                  y={dot.priceUsd}
-                  r={dot.isFullExit ? 5.5 : 3.5}
-                  fill={dot.type === "sell" ? "var(--negative)" : "var(--positive)"}
-                  stroke="#19191b"
-                  strokeWidth={2}
-                  className="cursor-pointer"
-                  onClick={() => onSelectEntityId(dot.entityId)}
+                <YAxis
+                  domain={[0, yMax]}
+                  tickLine={false}
+                  axisLine={false}
+                  width={48}
+                  tickFormatter={(v: number) => `$${v}`}
+                  tick={{
+                    fill: "#8e8e93",
+                    fontFamily: "var(--font-inter), sans-serif",
+                    fontSize: 11,
+                  }}
                 />
-              ))}
-            </AreaChart>
-          </ChartContainer>
+                {weightedBreakEvenUsd !== null && (
+                  <ReferenceLine
+                    y={weightedBreakEvenUsd}
+                    stroke="rgba(237, 237, 237, 0.3)"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `Weighted break-even ${fmtExactUsd(weightedBreakEvenUsd, 0)}`,
+                      position: "insideTopRight",
+                      fill: "#a1a1a6",
+                      fontSize: 11,
+                      fontFamily: "var(--font-inter), sans-serif",
+                    }}
+                  />
+                )}
+                <ChartTooltip
+                  cursor={{
+                    stroke: "rgba(237, 237, 237, 0.2)",
+                    strokeWidth: 1,
+                  }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const pt = payload[0].payload as {
+                      dateIso: string;
+                      priceUsd: number;
+                    };
+                    return (
+                      <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs tabular-nums shadow-lg">
+                        <div className="text-muted-foreground">
+                          {fmtDateShort(pt.dateIso)}
+                        </div>
+                        <div className="mt-0.5 font-medium text-foreground">
+                          SOL {fmtExactUsd(pt.priceUsd)}
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="priceUsd"
+                  stroke="#ededed"
+                  strokeOpacity={0.75}
+                  strokeWidth={1.75}
+                  fill="url(#paritySolArea)"
+                  isAnimationActive={false}
+                />
+                {markerDots.map((dot) => (
+                  <ReferenceDot
+                    key={dot.id}
+                    x={dot.dateIso}
+                    y={dot.priceUsd}
+                    r={dot.isFullExit ? 5.5 : 3.5}
+                    fill={
+                      dot.type === "sell"
+                        ? "var(--negative)"
+                        : "var(--positive)"
+                    }
+                    stroke="#0f0f10"
+                    strokeWidth={2}
+                    className="cursor-pointer"
+                    onClick={() => onSelectEntityId(dot.entityId)}
+                  />
+                ))}
+              </AreaChart>
+            </ChartContainer>
           </div>
         ) : (
           <div className="flex h-[240px] items-center justify-center text-xs text-muted-foreground">
@@ -269,20 +281,20 @@ export function FilingsView({
         )}
 
         {fullExitFiling && (
-          <Alert className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-border bg-background px-4 py-3">
-            <AlertDescription className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Alert className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-border bg-card px-4 py-3">
+            <AlertDescription className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-muted-foreground">
               <span className="size-1.5 rounded-full bg-caution" />
               <span className="font-medium text-foreground">
                 Verified full exit: {fullExitFiling.entityName} (
                 {fullExitFiling.symbol})
               </span>
-              <span className="font-mono text-negative tabular-nums">
+              <span className="font-medium text-negative">
                 {fmtSol(fullExitFiling.holdingNetChange, {
                   compact: true,
                   signed: true,
                 })}
               </span>
-              <span className="font-mono">
+              <span>
                 on {fmtDateShort(fullExitFiling.dateMs)} (balance to 0 SOL)
               </span>
             </AlertDescription>
@@ -302,7 +314,7 @@ export function FilingsView({
                   href={fullExitFiling.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
                 >
                   <ExternalLink className="size-3.5" strokeWidth={1.5} />
                   {fullExitFiling.sourceHost}
@@ -311,16 +323,16 @@ export function FilingsView({
             </div>
           </Alert>
         )}
-      </Card>
+      </div>
 
-      {/* Filterable Corporate Disclosures Stream */}
-      <Card className="flex shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-none">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+      {/* Open Corporate Disclosures Stream */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-baseline gap-2.5">
-            <h2 className="text-sm font-medium text-foreground">
+            <h2 className="text-[15px] font-medium text-foreground">
               Indexed disclosures
             </h2>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="text-xs tabular-nums text-muted-foreground">
               {filteredFilings.length} events
             </span>
           </div>
@@ -334,7 +346,7 @@ export function FilingsView({
               }
             }}
             spacing={0}
-            className="rounded-lg bg-background p-0.5"
+            className="rounded-lg bg-card p-0.5"
           >
             <ToggleGroupItem
               value="all"
@@ -376,7 +388,7 @@ export function FilingsView({
               <div
                 key={f.id}
                 onClick={() => onSelectEntityId(f.entityId)}
-                className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs transition-colors hover:bg-secondary/50"
+                className="flex cursor-pointer flex-wrap items-center justify-between gap-3 py-3 text-xs tabular-nums transition-colors hover:bg-card/50"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="inline-flex w-16 shrink-0 items-center gap-1.5 font-medium text-foreground">
@@ -384,19 +396,17 @@ export function FilingsView({
                     {label}
                   </span>
 
-                  <span className="w-24 shrink-0 font-mono tabular-nums text-muted-foreground">
+                  <span className="w-24 shrink-0 text-muted-foreground">
                     {fmtDateShort(f.dateMs)}
                   </span>
 
                   <span className="truncate font-medium text-foreground">
                     {f.entityName}
                   </span>
-                  <span className="font-mono text-muted-foreground">
-                    {f.symbol}
-                  </span>
+                  <span className="text-muted-foreground">{f.symbol}</span>
                 </div>
 
-                <div className="flex items-center gap-4 font-mono tabular-nums">
+                <div className="flex items-center gap-4">
                   <span
                     className={cn(
                       "font-medium",
@@ -436,7 +446,7 @@ export function FilingsView({
             );
           })}
         </div>
-      </Card>
-    </div>
+      </div>
+    </section>
   );
 }

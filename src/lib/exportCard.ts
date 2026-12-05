@@ -1,4 +1,3 @@
-import { buildHeadline } from "@/lib/analytics/parity";
 import {
   fmtCompactUsd,
   fmtExactUsd,
@@ -15,27 +14,6 @@ import {
 
 const CARD_W = 1200;
 const CARD_H = 675;
-
-function wrapLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string[] {
-  const words = text.split(" ");
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-    }
-  }
-  if (current) lines.push(current);
-  return lines.slice(0, 2);
-}
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -71,123 +49,124 @@ export async function exportParityCardPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // Quiet Graphite ground (#141415)
-  ctx.fillStyle = "#141415";
+  // Open Graphite canvas (#0f0f10) matching the web app, zero boxed KPI soup
+  ctx.fillStyle = "#0f0f10";
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  // Brand Mark (monochrome sheared split-ring) + Title Case Parity
+  // Top Header Row: Parity mark + wordmark on left, live SOL price on right
   ctx.save();
-  ctx.translate(48, 36);
-  ctx.scale(0.28, 0.28);
+  ctx.translate(56, 38);
+  ctx.scale(0.26, 0.26);
   ctx.fillStyle = "#ededed";
   ctx.fill(new Path2D(PARITY_UPPER_ARC_PATH));
   ctx.fillStyle = "rgba(237, 237, 237, 0.46)";
   ctx.fill(new Path2D(PARITY_LOWER_ARC_PATH));
   ctx.restore();
 
-  ctx.fillStyle = "#ededed";
-  ctx.font = '600 22px "Inter", system-ui, sans-serif';
-  ctx.fillText("Parity", 86, 57);
-
-  // Quiet right-aligned scenario text (zero neon badge)
-  const isAtSpot = Math.abs(snapshot.simulatedSolPriceUsd - spotPriceUsd) < 0.5;
-  const scenarioLabel = isAtSpot
-    ? `SOL ${fmtExactUsd(snapshot.simulatedSolPriceUsd)} live spot`
-    : `SOL ${fmtExactUsd(snapshot.simulatedSolPriceUsd)} scenario`;
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#a1a1a6";
-  ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillText(scenarioLabel, CARD_W - 48, 56);
-
-  // Headline
   ctx.textAlign = "left";
-  const headline = buildHeadline(snapshot, spotPriceUsd).replace(/\.$/, "");
   ctx.fillStyle = "#ededed";
-  ctx.font = '500 24px "Inter", system-ui, sans-serif';
-  const lines = wrapLines(ctx, headline, CARD_W - 96);
-  lines.forEach((line, idx) => {
-    ctx.fillText(line, 48, 106 + idx * 32);
+  ctx.font = '600 20px "Inter", system-ui, sans-serif';
+  ctx.fillText("Parity", 92, 57);
+
+  const isAtSpot = Math.abs(snapshot.simulatedSolPriceUsd - spotPriceUsd) < 0.5;
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#8e8e93";
+  ctx.font = '500 14px "Inter", system-ui, sans-serif';
+  ctx.fillText(
+    isAtSpot
+      ? `SOL ${fmtExactUsd(snapshot.simulatedSolPriceUsd)} live spot`
+      : `SOL ${fmtExactUsd(snapshot.simulatedSolPriceUsd)} scenario`,
+    CARD_W - 56,
+    56
+  );
+
+  // Monumental Open Hero Figure (just like the web app, zero KPI card boxes!)
+  const pnlPos = snapshot.disclosedUnrealizedPnlUsd >= 0;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#8e8e93";
+  ctx.font = '400 14px "Inter", system-ui, sans-serif';
+  ctx.fillText("Solana corporate treasury unrealized P&L", 56, 108);
+
+  const heroVal = fmtCompactUsd(snapshot.disclosedUnrealizedPnlUsd, {
+    signed: true,
   });
+  ctx.fillStyle = pnlPos ? "#4cc38a" : "#e5484d";
+  ctx.font = '500 52px "Inter", system-ui, sans-serif';
+  ctx.fillText(heroVal, 56, 166);
+  const heroWidth = ctx.measureText(heroVal).width;
 
-  // 4 Clean Graphite Stat Cards
-  const stripY = lines.length > 1 ? 156 : 130;
-  const cardGap = 14;
-  const cardW = (CARD_W - 96 - cardGap * 3) / 4;
-  const cardH = 82;
+  const pctLabel = fmtPct(snapshot.disclosedUnrealizedPnlPct, { signed: true });
+  ctx.font = '500 20px "Inter", system-ui, sans-serif';
+  ctx.fillText(pctLabel, 56 + heroWidth + 16, 164);
+  const pctWidth = ctx.measureText(pctLabel).width;
 
-  const metrics = [
+  ctx.fillStyle = "#8e8e93";
+  ctx.font = '400 16px "Inter", system-ui, sans-serif';
+  ctx.fillText(
+    `across ${snapshot.disclosedCount} disclosing public companies`,
+    56 + heroWidth + 16 + pctWidth + 12,
+    164
+  );
+
+  // Hairline-divided supporting figures bar (ZERO boxes!)
+  const barTop = 190;
+  const barBot = 256;
+  ctx.strokeStyle = "rgba(237, 237, 237, 0.09)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(56, barTop);
+  ctx.lineTo(CARD_W - 56, barTop);
+  ctx.moveTo(56, barBot);
+  ctx.lineTo(CARD_W - 56, barBot);
+  ctx.stroke();
+
+  const stats = [
     {
-      label: "Corporate holdings",
-      value: fmtCompactUsd(snapshot.totalSimulatedValueUsd),
-      sub: `${fmtSol(snapshot.totalHoldingsSol, { compact: true })} (${fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })} supply)`,
-      color: "#ededed",
-    },
-    {
-      label: "Disclosed P&L",
-      value: fmtCompactUsd(snapshot.disclosedUnrealizedPnlUsd, {
-        signed: true,
-      }),
-      sub: `${fmtPct(snapshot.disclosedUnrealizedPnlPct, { signed: true })} across ${snapshot.disclosedCount} firms`,
-      color: snapshot.disclosedUnrealizedPnlUsd >= 0 ? "#4cc38a" : "#e5484d",
+      label: "Corporate value",
+      val: fmtCompactUsd(snapshot.totalSimulatedValueUsd),
+      sub: `${fmtSol(snapshot.totalHoldingsSol, { compact: true })} (${fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })})`,
     },
     {
       label: "Weighted parity",
-      value: fmtExactUsd(snapshot.weightedBreakEvenUsd),
+      val: fmtExactUsd(snapshot.weightedBreakEvenUsd),
       sub: `${fmtParityRatio(snapshot.weightedParityRatio)} parity ratio`,
-      color: "#ededed",
     },
     {
       label: "DEX exit overhang",
-      value: fmtMultiple(snapshot.aggregateDexOverhangRatio),
+      val: fmtMultiple(snapshot.aggregateDexOverhangRatio),
       sub: `vs ${fmtCompactUsd(snapshot.topSolDexTvlUsd)} top DEX TVL`,
-      color: "#ededed",
+    },
+    {
+      label: "Excluded from P&L",
+      val: `${snapshot.undisclosedCount + snapshot.exitedCount} firms`,
+      sub: `${snapshot.undisclosedCount} undisclosed, ${snapshot.exitedCount} exited`,
     },
   ];
 
-  metrics.forEach((m, i) => {
-    const x = 48 + i * (cardW + cardGap);
-    drawRoundedRect(ctx, x, stripY, cardW, cardH, 12);
-    ctx.fillStyle = "#19191b";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(237, 237, 237, 0.08)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
+  const colW = (CARD_W - 112) / 4;
+  stats.forEach((s, i) => {
+    const x = 56 + i * colW;
+    if (i > 0) {
+      ctx.beginPath();
+      ctx.moveTo(x - 16, barTop + 12);
+      ctx.lineTo(x - 16, barBot - 12);
+      ctx.strokeStyle = "rgba(237, 237, 237, 0.08)";
+      ctx.stroke();
+    }
     ctx.fillStyle = "#8e8e93";
     ctx.font = '400 12px "Inter", system-ui, sans-serif';
-    ctx.fillText(m.label, x + 16, stripY + 24);
+    ctx.fillText(s.label, x, barTop + 20);
 
-    ctx.fillStyle = m.color;
-    ctx.font = '500 24px "Inter", system-ui, sans-serif';
-    ctx.fillText(m.value, x + 16, stripY + 53);
+    ctx.fillStyle = "#ededed";
+    ctx.font = '500 20px "Inter", system-ui, sans-serif';
+    ctx.fillText(s.val, x, barTop + 44);
 
     ctx.fillStyle = "#8e8e93";
-    ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText(m.sub, x + 16, stripY + 71);
+    ctx.font = '400 11px "Inter", system-ui, sans-serif';
+    ctx.fillText(s.sub, x, barTop + 60);
   });
 
-  // Main Chart Card
-  const panelY = stripY + cardH + 18;
-  const panelW = CARD_W - 96;
-  const panelH = CARD_H - panelY - 54;
-  drawRoundedRect(ctx, 48, panelY, panelW, panelH, 12);
-  ctx.fillStyle = "#19191b";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(237, 237, 237, 0.08)";
-  ctx.stroke();
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#ededed";
-  ctx.font = '500 14px "Inter", system-ui, sans-serif';
-  ctx.fillText("Break-even dislocation by company", 68, panelY + 28);
-
-  ctx.textAlign = "right";
-  ctx.font = '400 12px "Inter", system-ui, sans-serif';
-  ctx.fillStyle = "#4cc38a";
-  ctx.fillText("Above parity", CARD_W - 170, panelY + 28);
-  ctx.fillStyle = "#e5484d";
-  ctx.fillText("Below parity", CARD_W - 68, panelY + 28);
-
+  // Open Full-Width Break-Even Chart directly on canvas (zero inner card box)
   const ordered =
     sortMode === "weighted"
       ? [...snapshot.disclosedCompanies].sort(
@@ -197,11 +176,23 @@ export async function exportParityCardPng(
           (a, b) => (b.breakEvenUsd ?? 0) - (a.breakEvenUsd ?? 0)
         );
 
-  const plotL = 110;
-  const plotR = CARD_W - 72;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ededed";
+  ctx.font = '500 15px "Inter", system-ui, sans-serif';
+  ctx.fillText("Break-even dislocation by company", 56, 294);
+
+  ctx.textAlign = "right";
+  ctx.font = '400 12px "Inter", system-ui, sans-serif';
+  ctx.fillStyle = "#4cc38a";
+  ctx.fillText("Above parity", CARD_W - 156, 294);
+  ctx.fillStyle = "#e5484d";
+  ctx.fillText("Below parity", CARD_W - 56, 294);
+
+  const plotL = 108;
+  const plotR = CARD_W - 56;
   const plotW = plotR - plotL;
-  const plotTop = panelY + 52;
-  const plotBottom = panelY + panelH - 54;
+  const plotTop = 324;
+  const plotBottom = 564;
 
   let maxGain = 50;
   for (const c of ordered) {
@@ -212,11 +203,9 @@ export async function exportParityCardPng(
   const totalRange = maxGain - minLoss;
   const yForPct = (pct: number) =>
     plotTop + ((maxGain - pct) / totalRange) * (plotBottom - plotTop);
-
   const zeroY = yForPct(0);
 
-  // Subtle horizontal gridlines
-  ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '400 11px "Inter", system-ui, sans-serif';
   ctx.textAlign = "right";
   for (const tick of [maxGain, 0, -50, -100]) {
     const y = yForPct(tick);
@@ -226,7 +215,7 @@ export async function exportParityCardPng(
     ctx.lineTo(plotR, y);
     ctx.strokeStyle =
       tick === 0
-        ? "rgba(237, 237, 237, 0.3)"
+        ? "rgba(237, 237, 237, 0.34)"
         : "rgba(237, 237, 237, 0.06)";
     ctx.lineWidth = tick === 0 ? 1.25 : 1;
     ctx.stroke();
@@ -235,10 +224,9 @@ export async function exportParityCardPng(
     ctx.fillText(`${tick > 0 ? "+" : ""}${tick}%`, plotL - 12, y + 4);
   }
 
-  // Clean uniform Recharts-style bars
   const n = Math.max(1, ordered.length);
   const slotW = plotW / n;
-  const barW = Math.min(72, slotW * 0.64);
+  const barW = Math.min(76, slotW * 0.62);
 
   ctx.textAlign = "center";
   ordered.forEach((c, idx) => {
@@ -252,7 +240,7 @@ export async function exportParityCardPng(
 
     drawRoundedRect(ctx, x, barY, barW, barH, 5);
     ctx.fillStyle = isPos ? "#4cc38a" : "#e5484d";
-    ctx.globalAlpha = 0.86;
+    ctx.globalAlpha = 0.85;
     ctx.fill();
     ctx.globalAlpha = 1;
 
@@ -261,35 +249,41 @@ export async function exportParityCardPng(
     ctx.fillText(
       fmtPct(pct, { signed: true, decimals: 0 }),
       cx,
-      isPos ? barY - 8 : barY + barH + 16
+      isPos ? barY - 8 : barY + barH + 17
     );
 
     const ticker = c.symbol.split(".")[0] || c.symbol;
     ctx.fillStyle = "#ededed";
-    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText(ticker, cx, panelY + panelH - 22);
+    ctx.font = '500 12px "Inter", system-ui, sans-serif';
+    ctx.fillText(ticker, cx, 594);
 
     ctx.fillStyle = "#8e8e93";
-    ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText(fmtExactUsd(c.breakEvenUsd, 0), cx, panelY + panelH - 8);
+    ctx.font = '400 11px "Inter", system-ui, sans-serif';
+    ctx.fillText(fmtExactUsd(c.breakEvenUsd, 0), cx, 610);
   });
 
-  // Clean footer attribution (zero middots)
+  // Footer attribution
+  ctx.beginPath();
+  ctx.moveTo(56, 632);
+  ctx.lineTo(CARD_W - 56, 632);
+  ctx.strokeStyle = "rgba(237, 237, 237, 0.08)";
+  ctx.stroke();
+
   ctx.textAlign = "left";
   ctx.fillStyle = "#8e8e93";
-  ctx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '400 12px "Inter", system-ui, sans-serif';
   ctx.fillText(
-    `${snapshot.disclosedCount} active disclosing charted. ${snapshot.undisclosedCount} undisclosed and ${snapshot.exitedCount} exited excluded.`,
-    48,
-    CARD_H - 20
+    `${snapshot.disclosedCount} active disclosing firms charted. ${snapshot.undisclosedCount} undisclosed and ${snapshot.exitedCount} exited (0 SOL) excluded.`,
+    56,
+    654
   );
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#a1a1a6";
   ctx.fillText(
     "Data via CoinGecko API and Solana Mainnet RPC  @0xkakarotsh",
-    CARD_W - 48,
-    CARD_H - 20
+    CARD_W - 56,
+    654
   );
 
   const blob = await new Promise<Blob | null>((resolve) =>

@@ -72,7 +72,7 @@ export function ShareModals({
           </DialogHeader>
 
           <div className="flex flex-col gap-3">
-            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-deep p-3.5 font-mono text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap break-all">
+            <pre className="overflow-x-auto rounded-lg border border-border bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground/90 whitespace-pre-wrap break-all">
               {iframeSnippet}
             </pre>
 
@@ -127,7 +127,7 @@ export function ShareModals({
               return (
                 <div
                   key={id}
-                  className="flex flex-col gap-2 rounded-lg border border-border bg-surface-deep p-3.5"
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3.5"
                 >
                   <p className="text-xs leading-relaxed text-foreground/95">
                     {post}

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -28,7 +27,7 @@ import type {
   DexPoolSummary,
   ParitySnapshot,
 } from "@/lib/analytics/types";
-import { getCompanyKey } from "@/components/EntityRail";
+import { getCompanyKey } from "@/components/OverviewStage";
 import { cn } from "@/lib/utils";
 
 interface LiquidityViewProps {
@@ -47,7 +46,7 @@ export function LiquidityView({
   onSelectCompany,
 }: LiquidityViewProps) {
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState<SortField>("holdings");
+  const [sortBy, setSortBy] = useState<SortField>("overhang");
 
   const maxPoolTvl = useMemo(() => {
     return topSolDexPools.reduce((max, p) => Math.max(max, p.tvlUsd), 1);
@@ -79,93 +78,91 @@ export function LiquidityView({
   }, [snapshot.companies, query, sortBy]);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-5 px-5 py-5 sm:px-6 xl:h-full xl:overflow-y-auto">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-medium tracking-[-0.025em] text-foreground sm:text-2xl">
-            Solana DEX depth and corporate exit overhang
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Top live SOL/USDC and SOL/USDT pool reserves compared against
-            corporate holdings at{" "}
-            <span className="font-mono text-foreground">
-              {fmtExactUsd(snapshot.simulatedSolPriceUsd)}
-            </span>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-5 tabular-nums">
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-xs text-muted-foreground">
-              Top pools TVL
-            </span>
-            <span className="text-lg font-medium text-foreground">
-              {fmtCompactUsd(snapshot.topSolDexTvlUsd)}
-            </span>
-          </div>
-          <Separator orientation="vertical" className="h-8" />
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-xs text-muted-foreground">
-              Corporate overhang
-            </span>
-            <span className="text-lg font-medium text-foreground">
-              {fmtMultiple(snapshot.aggregateDexOverhangRatio)}
-            </span>
-          </div>
+    <section
+      aria-label="Solana DEX liquidity and exit overhang"
+      className="flex min-w-0 flex-col gap-7"
+    >
+      {/* Open Hero Stage */}
+      <div className="flex flex-col gap-2">
+        <span className="text-sm text-muted-foreground">
+          Aggregate corporate SOL overhang vs top on-chain pools
+        </span>
+        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 tabular-nums">
+          <span className="text-[40px] font-medium leading-none tracking-[-0.03em] text-foreground sm:text-[48px]">
+            {fmtMultiple(snapshot.aggregateDexOverhangRatio)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {fmtCompactUsd(snapshot.totalSimulatedValueUsd)} corporate value vs{" "}
+            {fmtCompactUsd(snapshot.topSolDexTvlUsd)} top SOL pool TVL at{" "}
+            {fmtExactUsd(snapshot.simulatedSolPriceUsd)}
+          </span>
         </div>
       </div>
 
-      {/* Live On-Chain Pool Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {topSolDexPools.map((pool) => {
-          const widthPct = Math.max(6, (pool.tvlUsd / maxPoolTvl) * 100);
-          return (
-            <Card
-              key={pool.address}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-none"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-mono text-xs font-medium text-foreground">
-                  {pool.name}
-                </span>
-                <Badge
-                  variant="secondary"
-                  className="shrink-0 rounded-md font-mono text-[11px] font-normal text-muted-foreground"
-                >
-                  {pool.dex}
-                </Badge>
-              </div>
+      {/* Hairline Pool Depth List (Zero Heavy Card Grid) */}
+      <div className="flex flex-col gap-3 border-y border-border py-5">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <h2 className="text-[15px] font-medium text-foreground">
+            Top Solana SOL/USDC and SOL/USDT pools
+          </h2>
+          <span>Live via CoinGecko On-Chain DEX API</span>
+        </div>
 
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                  className="h-full rounded-full bg-foreground/75"
-                  style={{ width: `${widthPct}%` }}
-                />
-              </div>
+        <div className="divide-y divide-border">
+          {topSolDexPools.map((pool) => {
+            const widthPct = Math.max(4, (pool.tvlUsd / maxPoolTvl) * 100);
+            return (
+              <div
+                key={pool.address}
+                className="grid grid-cols-1 items-center gap-3 py-3 text-xs tabular-nums sm:grid-cols-[255px_minmax(0,1fr)_185px]"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 font-medium text-foreground">
+                    {pool.name}
+                  </span>
+                  <Badge
+                    variant="secondary"
+                    className="truncate rounded-md text-[11px] font-normal text-muted-foreground"
+                  >
+                    {pool.dex}
+                  </Badge>
+                </div>
 
-              <div className="flex items-center justify-between font-mono text-xs tabular-nums text-muted-foreground">
-                <span>TVL {fmtCompactUsd(pool.tvlUsd)}</span>
-                <span>24h vol {fmtCompactUsd(pool.volume24hUsd)}</span>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full rounded-full bg-foreground/75"
+                    style={{ width: `${widthPct}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <span className="font-medium text-foreground">
+                    {fmtCompactUsd(pool.tvlUsd)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    24h {fmtCompactUsd(pool.volume24hUsd)}
+                  </span>
+                </div>
               </div>
-            </Card>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Full 24-Entity Ledger Table */}
-      <Card className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-none">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+      {/* Full Overhang Ledger */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-baseline gap-2.5">
-            <h2 className="text-sm font-medium text-foreground">
-              Corporate treasury ledger
+            <h2 className="text-[15px] font-medium text-foreground">
+              Company exit overhang ledger
             </h2>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="text-xs tabular-nums text-muted-foreground">
               {rows.length} of {snapshot.totalCompanies} companies
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative w-48">
+            <div className="relative w-44">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
                 strokeWidth={1.5}
@@ -175,7 +172,7 @@ export function LiquidityView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search"
-                className="h-8 bg-background pl-8 text-xs"
+                className="h-8 bg-card pl-8 text-xs"
               />
             </div>
 
@@ -193,8 +190,15 @@ export function LiquidityView({
                 }
               }}
               spacing={0}
-              className="rounded-lg bg-background p-0.5"
+              className="rounded-lg bg-card p-0.5"
             >
+              <ToggleGroupItem
+                value="overhang"
+                size="sm"
+                className="h-7 rounded-md px-2 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
+              >
+                Overhang
+              </ToggleGroupItem>
               <ToggleGroupItem
                 value="holdings"
                 size="sm"
@@ -216,13 +220,6 @@ export function LiquidityView({
               >
                 P&amp;L
               </ToggleGroupItem>
-              <ToggleGroupItem
-                value="overhang"
-                size="sm"
-                className="h-7 rounded-md px-2 text-xs font-normal text-muted-foreground data-[state=on]:bg-secondary data-[state=on]:font-medium data-[state=on]:text-foreground"
-              >
-                Overhang
-              </ToggleGroupItem>
             </ToggleGroup>
           </div>
         </div>
@@ -233,7 +230,7 @@ export function LiquidityView({
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="pl-5 text-xs font-medium text-muted-foreground">
+                <TableHead className="pl-2 text-xs font-medium text-muted-foreground">
                   Company
                 </TableHead>
                 <TableHead className="text-right text-xs font-medium text-muted-foreground">
@@ -243,19 +240,13 @@ export function LiquidityView({
                   Supply share
                 </TableHead>
                 <TableHead className="text-right text-xs font-medium text-muted-foreground">
-                  Cost basis
-                </TableHead>
-                <TableHead className="text-right text-xs font-medium text-muted-foreground">
                   Break-even
                 </TableHead>
                 <TableHead className="text-right text-xs font-medium text-muted-foreground">
                   Parity
                 </TableHead>
-                <TableHead className="text-right text-xs font-medium text-muted-foreground">
-                  Unrealized P&amp;L
-                </TableHead>
-                <TableHead className="pr-5 text-right text-xs font-medium text-muted-foreground">
-                  Overhang
+                <TableHead className="pr-2 text-right text-xs font-medium text-muted-foreground">
+                  DEX overhang
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -270,65 +261,34 @@ export function LiquidityView({
                     onClick={() => onSelectCompany(c)}
                     className={cn(
                       "cursor-pointer border-border transition-colors",
-                      isSelected ? "bg-secondary" : "hover:bg-secondary/45"
+                      isSelected ? "bg-card" : "hover:bg-card/60"
                     )}
                   >
-                    <TableCell className="pl-5 font-sans">
+                    <TableCell className="py-3 pl-2">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium text-foreground">
+                        <span className="text-[13px] font-medium text-foreground">
                           {c.name}
                         </span>
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                          <span>{c.symbol}</span>
-                          <span>{c.country}</span>
-                        </div>
+                        <span className="text-[11px] text-muted-foreground">
+                          {c.symbol} {c.country}
+                        </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right text-foreground">
+                    <TableCell className="py-3 text-right font-medium text-foreground">
                       {c.status === "exited"
                         ? "0 SOL"
                         : fmtSol(c.totalHoldings, { compact: true })}
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
+                    <TableCell className="py-3 text-right text-muted-foreground">
                       {fmtPct(c.pctOfLiveSupply, { decimals: 2 })}
                     </TableCell>
-                    <TableCell className="text-right">
-                      {c.status === "exited" ? (
-                        <span className="text-caution">
-                          Exited ({fmtCompactUsd(c.historicalEntryValueUsd)})
-                        </span>
-                      ) : c.entryValueUsd !== null ? (
-                        <span className="text-foreground">
-                          {fmtCompactUsd(c.entryValueUsd)}
-                        </span>
-                      ) : (
-                        <span className="font-sans text-muted-foreground">
-                          Undisclosed
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right text-foreground">
+                    <TableCell className="py-3 text-right text-muted-foreground">
                       {fmtExactUsd(c.breakEvenUsd)}
                     </TableCell>
-                    <TableCell className="text-right text-foreground">
+                    <TableCell className="py-3 text-right text-muted-foreground">
                       {fmtParityRatio(c.parityRatio)}
                     </TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right font-medium",
-                        c.status === "above_parity" && "text-positive",
-                        c.status === "below_parity" && "text-negative",
-                        (c.status === "undisclosed" || c.status === "exited") &&
-                          "text-muted-foreground"
-                      )}
-                    >
-                      {c.unrealizedPnlUsd !== null
-                        ? `${fmtCompactUsd(c.unrealizedPnlUsd, { signed: true })} (${fmtPct(c.unrealizedPnlPct, { signed: true })})`
-                        : c.status === "exited"
-                          ? "Closed"
-                          : "--"}
-                    </TableCell>
-                    <TableCell className="pr-5 text-right text-foreground">
+                    <TableCell className="py-3 pr-2 text-right font-medium text-foreground">
                       {fmtMultiple(c.dexOverhangRatio)}
                     </TableCell>
                   </TableRow>
@@ -337,7 +297,7 @@ export function LiquidityView({
             </TableBody>
           </Table>
         </div>
-      </Card>
-    </div>
+      </div>
+    </section>
   );
 }

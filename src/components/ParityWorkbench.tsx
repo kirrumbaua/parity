@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { CommandBar, type WorkbenchTab } from "@/components/CommandBar";
 import { CrossChainView } from "@/components/CrossChainView";
-import { EntityRail, getCompanyKey } from "@/components/EntityRail";
 import { FilingInspector } from "@/components/FilingInspector";
 import { FilingsView } from "@/components/FilingsView";
 import { LiquidityView } from "@/components/LiquidityView";
-import { ParityDepthChart } from "@/components/ParityDepthChart";
+import { OverviewStage, getCompanyKey } from "@/components/OverviewStage";
 import { ShareModals } from "@/components/ShareModals";
+import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -92,7 +92,7 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
 
   function handleSelectCompany(company: AnalyzedCompany) {
     setSelectedKey(getCompanyKey(company));
-    if (typeof window !== "undefined" && window.innerWidth < 1280) {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setMobileInspectorOpen(true);
     }
   }
@@ -102,6 +102,15 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
     if (match) {
       handleSelectCompany(match);
     }
+  }
+
+  function handleJumpToSkyAi() {
+    const sky = snapshot.companies.find(
+      (c) =>
+        c.entityId === "sharps-technology" ||
+        c.symbol.toUpperCase() === "SKYA.US"
+    );
+    if (sky) handleSelectCompany(sky);
   }
 
   async function handleExportPng() {
@@ -114,11 +123,11 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground xl:h-screen xl:overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground">
       <Tabs
         value={activeTab}
         onValueChange={(val) => setActiveTab(val as WorkbenchTab)}
-        className="flex min-h-screen flex-1 flex-col gap-0 xl:h-full xl:overflow-hidden"
+        className="flex min-h-screen flex-col gap-0"
       >
         <CommandBar
           solPriceUsd={initialData.solPriceUsd}
@@ -132,108 +141,98 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
           selectedSymbol={selectedCompany?.symbol}
         />
 
-        {/* Tab 1: Overview 3-Pane Split Workbench */}
-        <TabsContent
-          value="workbench"
-          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
-        >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[292px_minmax(0,1fr)_344px]">
-            <EntityRail
-              companies={snapshot.companies}
-              selectedKey={selectedKey}
-              entityIdsWithFilings={entityIdsWithPreload}
-              activeCount={snapshot.activeCompaniesCount}
-              exitedCount={snapshot.exitedCount}
-              onSelectCompany={handleSelectCompany}
-              className="order-2 xl:order-1"
-            />
-
-            <div className="order-1 min-w-0 xl:order-2 xl:h-full xl:overflow-hidden">
-              <ParityDepthChart
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-7 pb-16 sm:px-6 lg:pt-8">
+          {/* Tab 1: Overview (Asymmetric 2-Column Open Canvas + Sticky Dossier Card) */}
+          <TabsContent value="workbench" className="mt-0">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_376px] lg:gap-12">
+              <OverviewStage
                 snapshot={snapshot}
                 spotPriceUsd={initialData.solPriceUsd}
                 simulatedPrice={simulatedPrice}
                 sortMode={sortMode}
                 selectedKey={selectedKey}
+                entityIdsWithFilings={entityIdsWithPreload}
                 onChangeSimulatedPrice={setSimulatedPrice}
                 onChangeSortMode={setSortMode}
                 onSelectCompany={handleSelectCompany}
               />
-            </div>
 
-            <div className="order-3 hidden xl:block xl:h-full xl:overflow-hidden">
-              <FilingInspector
-                company={selectedCompany}
-                preloadedFilings={initialData.timelineFilings}
-                entityIdsWithPreload={entityIdsWithPreload}
-                simulatedPriceUsd={simulatedPrice}
+              <div className="hidden lg:sticky lg:top-20 lg:block">
+                <FilingInspector
+                  company={selectedCompany}
+                  preloadedFilings={initialData.timelineFilings}
+                  entityIdsWithPreload={entityIdsWithPreload}
+                  simulatedPriceUsd={simulatedPrice}
+                  onJumpToSkyAi={handleJumpToSkyAi}
+                />
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Tab 2: 365-Day Filings & Capitulation Timeline */}
+          <TabsContent value="filings" className="mt-0">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_376px] lg:gap-12">
+              <FilingsView
+                priceHistory365d={initialData.priceHistory365d}
+                filings={initialData.timelineFilings}
+                weightedBreakEvenUsd={snapshot.weightedBreakEvenUsd}
+                onSelectEntityId={handleSelectEntityId}
               />
+              <div className="hidden lg:sticky lg:top-20 lg:block">
+                <FilingInspector
+                  company={selectedCompany}
+                  preloadedFilings={initialData.timelineFilings}
+                  entityIdsWithPreload={entityIdsWithPreload}
+                  simulatedPriceUsd={simulatedPrice}
+                  onJumpToSkyAi={handleJumpToSkyAi}
+                />
+              </div>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Tab 2: 365-Day Filings & Capitulation Timeline */}
-        <TabsContent
-          value="filings"
-          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
-        >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_344px]">
-            <FilingsView
-              priceHistory365d={initialData.priceHistory365d}
-              filings={initialData.timelineFilings}
-              weightedBreakEvenUsd={snapshot.weightedBreakEvenUsd}
-              onSelectEntityId={handleSelectEntityId}
-            />
-            <div className="hidden xl:block xl:h-full xl:overflow-hidden">
-              <FilingInspector
-                company={selectedCompany}
-                preloadedFilings={initialData.timelineFilings}
-                entityIdsWithPreload={entityIdsWithPreload}
-                simulatedPriceUsd={simulatedPrice}
+          {/* Tab 3: On-Chain DEX Depth & Exit Overhang */}
+          <TabsContent value="liquidity" className="mt-0">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_376px] lg:gap-12">
+              <LiquidityView
+                snapshot={snapshot}
+                topSolDexPools={initialData.topSolDexPools}
+                selectedKey={selectedKey}
+                onSelectCompany={handleSelectCompany}
               />
+              <div className="hidden lg:sticky lg:top-20 lg:block">
+                <FilingInspector
+                  company={selectedCompany}
+                  preloadedFilings={initialData.timelineFilings}
+                  entityIdsWithPreload={entityIdsWithPreload}
+                  simulatedPriceUsd={simulatedPrice}
+                  onJumpToSkyAi={handleJumpToSkyAi}
+                />
+              </div>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Tab 3: On-Chain DEX Depth & 24-Entity Ledger */}
-        <TabsContent
-          value="liquidity"
-          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
-        >
-          <div className="grid grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,1fr)_344px]">
-            <LiquidityView
-              snapshot={snapshot}
-              topSolDexPools={initialData.topSolDexPools}
-              selectedKey={selectedKey}
-              onSelectCompany={handleSelectCompany}
-            />
-            <div className="hidden xl:block xl:h-full xl:overflow-hidden">
-              <FilingInspector
-                company={selectedCompany}
-                preloadedFilings={initialData.timelineFilings}
-                entityIdsWithPreload={entityIdsWithPreload}
-                simulatedPriceUsd={simulatedPrice}
-              />
-            </div>
-          </div>
-        </TabsContent>
-
-        {/* Tab 4: Cross-Chain SOL vs ETH vs BTC Benchmarks */}
-        <TabsContent
-          value="crosschain"
-          className="mt-0 flex-1 xl:h-[calc(100vh-56px)] xl:overflow-hidden"
-        >
-          <div className="mx-auto flex w-full max-w-6xl flex-col xl:h-full">
+          {/* Tab 4: Cross-Chain SOL vs ETH vs BTC Benchmarks */}
+          <TabsContent value="crosschain" className="mt-0">
             <CrossChainView benchmarks={initialData.benchmarks} />
-          </div>
-        </TabsContent>
+          </TabsContent>
+
+          <Separator className="mt-12 mb-6" />
+
+          <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              Data via CoinGecko API and Solana Mainnet RPC. Exited (0 SOL) and
+              undisclosed firms are excluded from active P&amp;L.
+            </span>
+            <span>Built by kakarot.sh (@0xkakarotsh)</span>
+          </footer>
+        </main>
       </Tabs>
 
       {/* Mobile & Tablet Dossier Sheet */}
       <Sheet open={mobileInspectorOpen} onOpenChange={setMobileInspectorOpen}>
         <SheetContent
           side="right"
-          className="w-full max-w-[380px] border-l border-border bg-surface-deep p-0 sm:max-w-[400px]"
+          className="w-full max-w-[390px] border-l border-border bg-card p-0"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>
@@ -248,7 +247,8 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
             preloadedFilings={initialData.timelineFilings}
             entityIdsWithPreload={entityIdsWithPreload}
             simulatedPriceUsd={simulatedPrice}
-            className="h-full"
+            onJumpToSkyAi={handleJumpToSkyAi}
+            className="h-full rounded-none border-0"
           />
         </SheetContent>
       </Sheet>
