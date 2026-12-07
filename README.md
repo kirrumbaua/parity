@@ -3,6 +3,7 @@
 **Live Solana Corporate Treasury Cost-Basis, Break-Even Dislocation, and SEC Filing Workbench**
 
 - **Live App:** [https://parity-liard.vercel.app](https://parity-liard.vercel.app)
+- **Live $180 SOL Scenario + Dynamic OG Card:** [https://parity-liard.vercel.app/?sol=180](https://parity-liard.vercel.app/?sol=180)
 - **Live Frameless Embed:** [https://parity-liard.vercel.app/embed/parity](https://parity-liard.vercel.app/embed/parity)
 - **Live Solana Actions Blink:** [https://parity-liard.vercel.app/api/actions/parity](https://parity-liard.vercel.app/api/actions/parity)
 - **Source Repository:** [https://github.com/kirrumbaua/parity](https://github.com/kirrumbaua/parity)
@@ -19,6 +20,7 @@ Built by `kakarot.sh` (`@0xkakarotsh`) for the **Superteam x CoinGecko Long Tail
 ![Parity $150 Break-Even Split and SEC Filing Inspector](docs/screenshots/02_parity_split_150_and_filings.png)
 ![365-Day Corporate Entry Timeline and Cross-Chain Comparison](docs/screenshots/03_parity_timeline_and_crosschain.png)
 ![Mobile Viewport, Frameless Embed, and 1200x675 Export Card](docs/screenshots/04_parity_mobile_embed_card.png)
+![Dynamic 1200x630 Open Graph Scenario Card at $180 SOL](docs/screenshots/05_parity_og_180.png)
 
 ---
 
