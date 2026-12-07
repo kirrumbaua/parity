@@ -11,6 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://parity-liard.vercel.app"),
   title: "Parity | Solana Corporate Treasury Intelligence",
   description:
     "Live public-company Solana cost-basis tracker, break-even simulator, Solana Mainnet RPC supply share, DEX exit overhang, and primary SEC/IR disclosures powered by CoinGecko API.",
@@ -19,6 +20,14 @@ export const metadata: Metadata = {
     description:
       "Track every public company's SOL break-even parity, unrealized P&L, DEX exit overhang, and primary SEC/IR filings live.",
     type: "website",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Parity | Solana Corporate Treasury Intelligence",
+    description:
+      "Track every public company's SOL break-even parity, unrealized P&L, DEX exit overhang, and primary SEC/IR filings live.",
+    images: ["/api/og"],
   },
 };
 

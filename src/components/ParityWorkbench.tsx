@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CommandBar, type WorkbenchTab } from "@/components/CommandBar";
 import { CrossChainView } from "@/components/CrossChainView";
 import { FilingInspector } from "@/components/FilingInspector";
@@ -23,21 +23,47 @@ import type {
   TreasuryOverviewPayload,
 } from "@/lib/analytics/types";
 import { exportParityCardPng } from "@/lib/exportCard";
+import {
+  buildShareScenarioUrl,
+  formatSolParamValue,
+} from "@/lib/exportData";
 
 interface ParityWorkbenchProps {
   initialData: TreasuryOverviewPayload;
+  initialSimulatedPrice?: number | null;
 }
 
-export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
+export function ParityWorkbench({
+  initialData,
+  initialSimulatedPrice = null,
+}: ParityWorkbenchProps) {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("workbench");
   const [simulatedPrice, setSimulatedPrice] = useState<number>(() =>
-    Number(initialData.solPriceUsd.toFixed(2))
+    initialSimulatedPrice !== null
+      ? initialSimulatedPrice
+      : Number(initialData.solPriceUsd.toFixed(2))
   );
   const [sortMode, setSortMode] = useState<"weighted" | "equal">("weighted");
   const [embedOpen, setEmbedOpen] = useState(false);
   const [threadOpen, setThreadOpen] = useState(false);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const atSpot = Math.abs(simulatedPrice - initialData.solPriceUsd) < 0.5;
+    if (atSpot) {
+      url.searchParams.delete("sol");
+    } else {
+      url.searchParams.set("sol", formatSolParamValue(simulatedPrice));
+    }
+    const nextRelative = `${url.pathname}${url.search}${url.hash}`;
+    const currentRelative = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextRelative !== currentRelative) {
+      window.history.replaceState(null, "", nextRelative);
+    }
+  }, [simulatedPrice, initialData.solPriceUsd]);
 
   const entityIdsWithPreload = useMemo(
     () => new Set(initialData.entityIdsWithFilings),
@@ -260,6 +286,10 @@ export function ParityWorkbench({ initialData }: ParityWorkbenchProps) {
         onThreadOpenChange={setThreadOpen}
         snapshot={snapshot}
         benchmarks={initialData.benchmarks}
+        spotPriceUsd={initialData.solPriceUsd}
+        buildShareUrl={(origin) =>
+          buildShareScenarioUrl(origin, simulatedPrice, initialData.solPriceUsd)
+        }
       />
     </div>
   );

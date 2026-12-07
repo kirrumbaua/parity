@@ -62,7 +62,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(payload, {
       status: 200,
-      headers: SOLANA_ACTION_HEADERS,
+      headers: {
+        ...SOLANA_ACTION_HEADERS,
+        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+        "Vercel-CDN-Cache-Control":
+          "public, s-maxage=30, stale-while-revalidate=60",
+      },
     });
   } catch {
     return NextResponse.json(

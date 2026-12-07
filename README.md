@@ -32,9 +32,11 @@ Built by `kakarot.sh` (`@0xkakarotsh`) for the **Superteam x CoinGecko Long Tail
 4. **Solana DEX Exit Overhang & 365-Day Timeline:** Measures corporate SOL market value against live top SOL/USDC and SOL/USDT on-chain pool TVL, and plots dated corporate accumulation and capitulation events over a 365-day SOL spot price curve.
 5. **Cross-Chain Cohort Benchmark:** Compares active disclosing drawdown across Solana, Ethereum, and Bitcoin corporate treasuries side by side.
 6. **Built-In Media & Distribution Primitives:**
+   - Shareable `?sol=<price>` scenario URLs with live dynamic `1200x630` Open Graph preview cards (`/api/og?sol=180`) for X, Discord, and Telegram unfurls.
+   - 1-click **CSV** and **JSON** dataset downloads of the full corporate treasury table and active simulated P&L.
    - 1-click `1200x675` PNG chart card exporter with live numbers and CoinGecko attribution.
    - Frameless `/embed/parity` iframe route for Substack, Notion, and research blogs.
-   - Live 3-post X thread generator grounded in current spot/scenario figures.
+   - Live 3-post X thread generator linking directly to the active scenario URL.
    - Solana Actions (Blink) endpoint at `/api/actions/parity` + `/actions.json`.
 
 ---

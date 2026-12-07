@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import NumberFlow, { NumberFlowGroup } from "@number-flow/react";
-import { FileText, RotateCcw, Search } from "lucide-react";
+import { Check, Download, FileText, Link2, RotateCcw, Search } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -39,6 +39,13 @@ import {
   fmtSol,
 } from "@/lib/analytics/format";
 import type { AnalyzedCompany, ParitySnapshot } from "@/lib/analytics/types";
+import {
+  buildShareScenarioUrl,
+  buildTreasuryCsv,
+  buildTreasuryJson,
+  formatSolParamValue,
+  triggerFileDownload,
+} from "@/lib/exportData";
 import { cn } from "@/lib/utils";
 
 export function getCompanyKey(company: {
@@ -123,6 +130,43 @@ export function OverviewStage({
 }: OverviewStageProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TableFilter>("all");
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  async function handleCopyScenarioLink() {
+    if (typeof window === "undefined") return;
+    const shareUrl = buildShareScenarioUrl(
+      window.location.origin,
+      simulatedPrice,
+      spotPriceUsd
+    );
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  }
+
+  function handleExportCsv() {
+    const csv = buildTreasuryCsv(snapshot, spotPriceUsd);
+    const tag = isAtSpot ? "spot" : `sol-${formatSolParamValue(simulatedPrice)}`;
+    triggerFileDownload(
+      `parity-sol-treasuries-${tag}.csv`,
+      csv,
+      "text/csv;charset=utf-8"
+    );
+  }
+
+  function handleExportJson() {
+    const json = buildTreasuryJson(snapshot, spotPriceUsd);
+    const tag = isAtSpot ? "spot" : `sol-${formatSolParamValue(simulatedPrice)}`;
+    triggerFileDownload(
+      `parity-sol-treasuries-${tag}.json`,
+      json,
+      "application/json;charset=utf-8"
+    );
+  }
 
   const isAtSpot = Math.abs(simulatedPrice - spotPriceUsd) < 0.5;
   const spotDeltaPct =
@@ -549,6 +593,25 @@ export function OverviewStage({
                   Reset
                 </Button>
               )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleCopyScenarioLink}
+                className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="size-3.5 text-positive" strokeWidth={1.5} />
+                    Copied link
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="size-3.5" strokeWidth={1.5} />
+                    Copy link
+                  </>
+                )}
+              </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-1">
@@ -674,6 +737,29 @@ export function OverviewStage({
                 Exited
               </ToggleGroupItem>
             </ToggleGroup>
+
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportCsv}
+                className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Download className="size-3.5" strokeWidth={1.5} />
+                CSV
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportJson}
+                className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Download className="size-3.5" strokeWidth={1.5} />
+                JSON
+              </Button>
+            </div>
           </div>
         </div>
 

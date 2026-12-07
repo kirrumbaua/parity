@@ -20,6 +20,8 @@ interface ShareModalsProps {
   onThreadOpenChange: (open: boolean) => void;
   snapshot: ParitySnapshot;
   benchmarks: ChainBenchmark[];
+  spotPriceUsd: number;
+  buildShareUrl: (origin: string) => string;
 }
 
 export function ShareModals({
@@ -29,20 +31,22 @@ export function ShareModals({
   onThreadOpenChange,
   snapshot,
   benchmarks,
+  buildShareUrl,
 }: ShareModalsProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const origin =
     typeof window !== "undefined"
       ? window.location.origin
-      : "https://parity-sol.vercel.app";
+      : "https://parity-liard.vercel.app";
 
   const embedUrl = `${origin}/embed/parity`;
+  const shareUrl = buildShareUrl(origin);
   const iframeSnippet = `<iframe src="${embedUrl}" title="Parity - Solana Corporate Treasury Break-Even Chart" width="100%" height="560" style="border:1px solid #27272a;border-radius:12px;background:#141415;" loading="lazy"></iframe>`;
 
   const tweets = useMemo(
-    () => buildXThreadCopy(snapshot, benchmarks, origin),
-    [snapshot, benchmarks, origin]
+    () => buildXThreadCopy(snapshot, benchmarks, shareUrl),
+    [snapshot, benchmarks, shareUrl]
   );
 
   async function copyText(id: string, text: string) {
