@@ -3,6 +3,7 @@
 **Live Solana Corporate Treasury Cost-Basis, Break-Even Dislocation, and SEC Filing Workbench**
 
 - **Live App:** [https://parity-liard.vercel.app](https://parity-liard.vercel.app)
+- **Live Demo Video (X):** [https://x.com/0xkakarotsh/status/2130510505030930494](https://x.com/0xkakarotsh/status/2130510505030930494)
 - **Live $180 SOL Scenario + Dynamic OG Card:** [https://parity-liard.vercel.app/?sol=180](https://parity-liard.vercel.app/?sol=180)
 - **Live Frameless Embed:** [https://parity-liard.vercel.app/embed/parity](https://parity-liard.vercel.app/embed/parity)
 - **Live Solana Actions Blink:** [https://parity-liard.vercel.app/api/actions/parity](https://parity-liard.vercel.app/api/actions/parity)
