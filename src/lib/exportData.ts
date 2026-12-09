@@ -104,7 +104,7 @@ export function buildTreasuryJson(
   generatedAtIso = new Date().toISOString()
 ): string {
   const payload = {
-    source: "CoinGecko API and Solana Mainnet RPC",
+    source: "Data provided by CoinGecko (https://www.coingecko.com/en/api) and Solana Mainnet RPC",
     generatedAt: generatedAtIso,
     spotSolPriceUsd: Number(spotPriceUsd.toFixed(2)),
     simulatedSolPriceUsd: Number(snapshot.simulatedSolPriceUsd.toFixed(2)),

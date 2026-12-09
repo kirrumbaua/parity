@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       type: "action",
       icon: `${origin}/parity-blink-icon.svg`,
       title: `Parity: SOL Treasuries ${fmtCompactUsd(snapshot.disclosedUnrealizedPnlUsd, { signed: true })} (${fmtParityRatio(snapshot.weightedParityRatio)})`,
-      description: `${snapshot.activeCompaniesCount} active public companies hold ${fmtSol(snapshot.totalHoldingsSol, { compact: true })} (${fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })} of live Solana RPC supply). ${snapshot.belowParityCount}/${snapshot.disclosedCount} active disclosing firms sit below parity at ${fmtExactUsd(overview.solPriceUsd)} SOL (weighted break-even ${fmtExactUsd(snapshot.weightedBreakEvenUsd)}). Data via CoinGecko API.`,
+      description: `${snapshot.activeCompaniesCount} active public companies hold ${fmtSol(snapshot.totalHoldingsSol, { compact: true })} (${fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })} of live Solana RPC supply). ${snapshot.belowParityCount}/${snapshot.disclosedCount} active disclosing firms sit below parity at ${fmtExactUsd(overview.solPriceUsd)} SOL (weighted break-even ${fmtExactUsd(snapshot.weightedBreakEvenUsd)}). Data provided by CoinGecko (https://www.coingecko.com/en/api).`,
       label: "Inspect Parity Workbench",
       disabled: false,
       links: {
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
         icon: `${origin}/parity-blink-icon.svg`,
         title: "Parity: Solana Corporate Treasury Intelligence",
         description:
-          "Live corporate SOL cost-basis parity, Solana Mainnet RPC supply share, DEX liquidity overhang, and clickable SEC filings powered by CoinGecko API.",
+          "Live corporate SOL cost-basis parity, Solana Mainnet RPC supply share, DEX liquidity overhang, and clickable SEC filings. Data provided by CoinGecko (https://www.coingecko.com/en/api).",
         label: "Open Parity",
         links: {
           actions: [

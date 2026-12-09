@@ -8,8 +8,10 @@ import {
   matchCompaniesToEntities,
   normalizeEntityFilings,
   sanitizeSourceUrl,
+  selectSolStablePools,
   simulateParity,
   summarizeChainBenchmark,
+  summarizeFilingFlows,
 } from "@/lib/analytics/parity";
 import {
   fmtCompactUsd,
@@ -19,6 +21,10 @@ import {
   fmtParityRatio,
   fmtPct,
   fmtSol,
+  formatDexLabel,
+  formatPoolSubLabel,
+  formatTickerRegion,
+  parsePoolLabel,
 } from "@/lib/analytics/format";
 import type {
   RawEntityListItem,
@@ -301,5 +307,173 @@ describe("parity analytics math", () => {
     expect(fmtMultiple(53.54)).toBe("53.5x");
     expect(fmtParityRatio(0.324)).toBe("0.32x");
     expect(fmtDateShort("2026-10-19T00:00:00.000Z")).toBe("Oct 19, 2026");
+  });
+
+  it("formats ticker and country cleanly without duplicating exchange suffix", () => {
+    expect(formatTickerRegion("HSDT.US", "US")).toBe("HSDT.US");
+    expect(formatTickerRegion("SKYA.US", "US")).toBe("SKYA.US");
+    expect(formatTickerRegion("3825.T", "JP")).toBe("3825.T · JP");
+    expect(formatTickerRegion("STKE.US", "CA")).toBe("STKE.US · CA");
+    expect(formatTickerRegion("GLXY", "--")).toBe("GLXY");
+  });
+
+  it("formats Solana DEX labels and splits pool fee tiers without awkward clipping", () => {
+    expect(formatDexLabel("pancakeswap-v3-solana")).toBe("PancakeSwap v3");
+    expect(formatDexLabel("raydium-clmm")).toBe("Raydium CLMM");
+    expect(formatDexLabel("orca")).toBe("Orca");
+    expect(formatDexLabel("meteora-dlmm")).toBe("Meteora DLMM");
+
+    expect(parsePoolLabel("SOL / USDC 0.01%")).toEqual({
+      pair: "SOL / USDC",
+      feeTier: "0.01%",
+    });
+    expect(parsePoolLabel("SOL / USDT")).toEqual({
+      pair: "SOL / USDT",
+      feeTier: null,
+    });
+
+    expect(
+      formatPoolSubLabel("pancakeswap-v3-solana", "0.01%", "addr1234")
+    ).toBe("PancakeSwap v3 · 0.01%");
+    expect(formatPoolSubLabel("meteora", null, "solana_9xK2abc7x9a")).toBe(
+      "Meteora · ...7x9a"
+    );
+    expect(
+      formatPoolSubLabel(
+        "orca",
+        null,
+        "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2"
+      )
+    ).toBe("Orca · ...YQo2");
+  });
+
+  it("selects legitimate active SOL/USDC & SOL/USDT pools and excludes zero-volume or non-stable pools", () => {
+    const picked = selectSolStablePools([
+      {
+        id: "solana_orca1",
+        attributes: {
+          name: "SOL / USDC 0.04%",
+          address: "orcaPool1",
+          reserve_in_usd: "13500000",
+          volume_usd: { h24: "241300000" },
+        },
+        relationships: { dex: { data: { id: "orca" } } },
+      },
+      {
+        id: "solana_orca1_dup",
+        attributes: {
+          name: "SOL / USDC 0.04%",
+          address: "orcaPool1",
+          reserve_in_usd: "13500000",
+          volume_usd: { h24: "241300000" },
+        },
+        relationships: { dex: { data: { id: "orca" } } },
+      },
+      {
+        id: "solana_spoof",
+        attributes: {
+          name: "SOL / USDC",
+          address: "spoofPoolZeroVol",
+          reserve_in_usd: "99000000",
+          volume_usd: { h24: "0" },
+        },
+        relationships: { dex: { data: { id: "raydium" } } },
+      },
+      {
+        id: "solana_bonk",
+        attributes: {
+          name: "SOL / BONK",
+          address: "bonkPool1",
+          reserve_in_usd: "8000000",
+          volume_usd: { h24: "12000000" },
+        },
+        relationships: { dex: { data: { id: "raydium" } } },
+      },
+      {
+        id: "solana_pancake",
+        attributes: {
+          name: "SOL / USDT 0.01%",
+          address: "pancakePool1",
+          reserve_in_usd: "4500000",
+          volume_usd: { h24: "50200000" },
+        },
+        relationships: { dex: { data: { id: "pancakeswap-v3-solana" } } },
+      },
+    ]);
+
+    expect(picked.pools.map((p) => p.address)).toEqual([
+      "orcaPool1",
+      "pancakePool1",
+    ]);
+    expect(picked.topSolDexTvlUsd).toBe(18_000_000);
+  });
+
+  it("unifies cross-chain Solana benchmark current value with live SOL spot price", () => {
+    const raw: RawPublicTreasuryResponse = {
+      total_holdings: 4_800_000,
+      total_value_usd: 264_000_000,
+      market_cap_dominance: 0.81,
+      companies: [
+        {
+          name: "Solana Company",
+          symbol: "HSDT.US",
+          country: "US",
+          total_holdings: 2_300_000,
+          total_entry_value_usd: 517_500_000,
+          total_current_value_usd: 110_000_000, // stale value
+          percentage_of_total_supply: 0.39,
+          entityId: "solana-company",
+        },
+        {
+          name: "Upexi",
+          symbol: "UPXI.US",
+          country: "US",
+          total_holdings: 2_500_000,
+          total_entry_value_usd: 282_500_000,
+          total_current_value_usd: 120_000_000, // stale value
+          percentage_of_total_supply: 0.42,
+          entityId: "upexi",
+        },
+      ],
+    };
+
+    const bench = summarizeChainBenchmark("solana", raw, 56.9);
+    // 4.8M SOL * $56.90 = $273,120,000 -> PnL = 273,120,000 - 800,000,000 = -526,880,000
+    expect(bench.disclosedCurrentValueUsd).toBeCloseTo(273_120_000, 2);
+    expect(bench.disclosedDrawdownUsd).toBeCloseTo(-526_880_000, 2);
+  });
+
+  it("summarizes net filing buy and sell flows cleanly", () => {
+    const filings = normalizeEntityFilings(
+      "solana-company",
+      "Solana Company",
+      "HSDT.US",
+      [
+        {
+          date: 1767139200000,
+          coin_id: "solana",
+          type: "sell",
+          holding_net_change: -235_000,
+          transaction_value_usd: 15_000_000,
+          holding_balance: 2_065_000,
+        },
+        {
+          date: 1761696000000,
+          coin_id: "solana",
+          type: "buy",
+          holding_net_change: 1_440_000,
+          transaction_value_usd: 280_000_000,
+          holding_balance: 2_300_000,
+        },
+      ],
+      "solana"
+    );
+
+    const summary = summarizeFilingFlows(filings);
+    expect(summary.buyCount).toBe(1);
+    expect(summary.sellCount).toBe(1);
+    expect(summary.totalBoughtSol).toBe(1_440_000);
+    expect(summary.totalSoldSol).toBe(235_000);
+    expect(summary.netFlowSol).toBe(1_205_000);
   });
 });

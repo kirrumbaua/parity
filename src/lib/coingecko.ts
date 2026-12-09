@@ -1,12 +1,16 @@
 import { serverCache } from "@/lib/cache";
+import { selectSolStablePools } from "@/lib/analytics/parity";
 import type {
   DexPoolSummary,
   HistoricalPricePoint,
   RawEntityListItem,
+  RawOnchainPool,
   RawPublicTreasuryResponse,
   RawTreasuryTransaction,
   TreasuryChain,
 } from "@/lib/analytics/types";
+
+const WRAPPED_SOL_MINT = "So11111111111111111111111111111111111111112";
 
 export type CoinGeckoTier = "pro" | "demo" | "public";
 
@@ -188,66 +192,34 @@ export async function getSolMarketChart365d(): Promise<HistoricalPricePoint[]> {
   );
 }
 
-interface RawOnchainPool {
-  id: string;
-  attributes?: {
-    name?: string;
-    address?: string;
-    reserve_in_usd?: string | number;
-    volume_usd?: { h24?: string | number };
-  };
-  relationships?: {
-    dex?: { data?: { id?: string } };
-  };
-}
-
 export async function getTopSolDexLiquidity(): Promise<{
   topSolDexTvlUsd: number;
   pools: DexPoolSummary[];
 }> {
   return serverCache.getOrFetch(
-    "cg:onchain_sol_dex_tvl",
+    "cg:onchain_sol_dex_tvl_v2",
     3 * 60_000,
     async () => {
       const { baseUrl, headers } = getOnchainConfig();
       const raw = await fetchJson<{ data?: RawOnchainPool[] }>(
+        `${baseUrl}/networks/solana/tokens/${WRAPPED_SOL_MINT}/pools?page=1`,
+        headers
+      ).catch(() => ({ data: [] as RawOnchainPool[] }));
+
+      const primary = selectSolStablePools(
+        Array.isArray(raw.data) ? raw.data : []
+      );
+      if (primary.pools.length > 0) {
+        return primary;
+      }
+
+      const fallbackRaw = await fetchJson<{ data?: RawOnchainPool[] }>(
         `${baseUrl}/networks/solana/pools?page=1`,
         headers
       );
-      const list = Array.isArray(raw.data) ? raw.data : [];
-
-      const solStablePools: DexPoolSummary[] = [];
-      for (const item of list) {
-        const name = (item.attributes?.name ?? "").trim();
-        const upper = name.toUpperCase();
-        const isSolStable =
-          /\bSOL\b/.test(upper) &&
-          (/\bUSDC\b/.test(upper) || /\bUSDT\b/.test(upper));
-        if (!isSolStable) continue;
-
-        const tvlUsd = Number(item.attributes?.reserve_in_usd ?? 0);
-        const volume24hUsd = Number(item.attributes?.volume_usd?.h24 ?? 0);
-        if (!Number.isFinite(tvlUsd) || tvlUsd <= 0) continue;
-
-        solStablePools.push({
-          name,
-          dex: item.relationships?.dex?.data?.id ?? "solana-dex",
-          tvlUsd,
-          volume24hUsd: Number.isFinite(volume24hUsd) ? volume24hUsd : 0,
-          address: item.attributes?.address ?? item.id,
-        });
-      }
-
-      solStablePools.sort((a, b) => b.tvlUsd - a.tvlUsd);
-      const topSolDexTvlUsd = solStablePools.reduce(
-        (acc, pool) => acc + pool.tvlUsd,
-        0
+      return selectSolStablePools(
+        Array.isArray(fallbackRaw.data) ? fallbackRaw.data : []
       );
-
-      return {
-        topSolDexTvlUsd,
-        pools: solStablePools.slice(0, 6),
-      };
     }
   );
 }

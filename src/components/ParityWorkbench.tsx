@@ -246,8 +246,17 @@ export function ParityWorkbench({
 
           <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
-              Data via CoinGecko API and Solana Mainnet RPC. Exited (0 SOL) and
-              undisclosed firms are excluded from active P&amp;L.
+              Data provided by{" "}
+              <a
+                href="https://www.coingecko.com/en/api"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                CoinGecko
+              </a>{" "}
+              and Solana Mainnet RPC. Exited (0 SOL) and undisclosed firms are
+              excluded from active P&amp;L.
             </span>
             <span>Built by kakarot.sh (@0xkakarotsh)</span>
           </footer>

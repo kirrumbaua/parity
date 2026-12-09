@@ -239,7 +239,15 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
       <footer className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
         <span>
           Weighted parity {fmtExactUsd(snapshot.weightedBreakEvenUsd)} (
-          {fmtParityRatio(snapshot.weightedParityRatio)}) via CoinGecko API
+          {fmtParityRatio(snapshot.weightedParityRatio)}) · Data provided by{" "}
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            CoinGecko
+          </a>
         </span>
         <a
           href="/"
@@ -248,7 +256,7 @@ export function EmbedParityView({ initialData }: EmbedParityViewProps) {
           className="inline-flex items-center gap-1 text-foreground/90 hover:underline"
         >
           Open Parity
-          <ExternalLink className="size-3.5" strokeWidth={1.5} />
+          <ExternalLink className="size-3.5" strokeWidth={1.75} />
         </a>
       </footer>
     </main>

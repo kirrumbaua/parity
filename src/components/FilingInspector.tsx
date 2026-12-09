@@ -14,6 +14,7 @@ import {
   fmtParityRatio,
   fmtPct,
   fmtSol,
+  formatTickerRegion,
 } from "@/lib/analytics/format";
 import type { AnalyzedCompany, TreasuryFiling } from "@/lib/analytics/types";
 import { cn } from "@/lib/utils";
@@ -156,7 +157,7 @@ export function FilingInspector({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
-              {company.symbol} {company.country}
+              {formatTickerRegion(company.symbol, company.country)}
             </span>
             <span className="inline-flex items-center gap-1.5 tabular-nums text-foreground/90">
               <span
@@ -237,8 +238,12 @@ export function FilingInspector({
                 : "--"}
             </span>
             <span className="text-xs text-muted-foreground">
-              {company.unrealizedPnlPct !== null
-                ? fmtPct(company.unrealizedPnlPct, { signed: true })
+              {company.unrealizedPnlPct !== null &&
+              company.breakEvenUsd !== null &&
+              simulatedPriceUsd > 0
+                ? isBelow
+                  ? `${fmtPct(company.unrealizedPnlPct, { signed: true })} · +${Math.max(0, Math.round(((company.breakEvenUsd - simulatedPriceUsd) / simulatedPriceUsd) * 100))}% to parity`
+                  : `${fmtPct(company.unrealizedPnlPct, { signed: true })} · -${Math.max(0, Math.round(((simulatedPriceUsd - company.breakEvenUsd) / simulatedPriceUsd) * 100))}% buffer`
                 : isExited
                   ? "Position closed"
                   : "Not disclosed"}
@@ -247,8 +252,8 @@ export function FilingInspector({
         </div>
 
         {isExited && (
-          <Alert className="rounded-xl border-border bg-background px-3.5 py-3">
-            <AlertCircle className="size-4 text-caution" strokeWidth={1.5} />
+          <Alert className="rounded-lg border-border/60 bg-background/60 px-3.5 py-2.5">
+            <AlertCircle className="size-3.5 text-caution" strokeWidth={1.75} />
             <AlertDescription className="text-xs leading-relaxed text-muted-foreground">
               Holdings dropped to 0 SOL after full liquidation. Historical cost
               basis stays auditable here and is excluded from active P&amp;L.
@@ -364,7 +369,7 @@ export function FilingInspector({
                     >
                       <ExternalLink
                         className="size-3.5 shrink-0"
-                        strokeWidth={1.5}
+                        strokeWidth={1.75}
                       />
                       <span className="truncate">
                         {filing.sourceHost ?? "Source filing"}
@@ -394,7 +399,7 @@ export function FilingInspector({
               className="h-7 gap-1 px-2 text-xs font-medium text-foreground hover:bg-secondary"
             >
               SkyAI (-2.08M SOL)
-              <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
+              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
             </Button>
           </div>
         </>

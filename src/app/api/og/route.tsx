@@ -54,12 +54,14 @@ export async function GET(request: NextRequest) {
 
     const topCompanies = [...snapshot.disclosedCompanies]
       .sort((a, b) => b.totalHoldings - a.totalHoldings)
-      .slice(0, 7);
+      .slice(0, 8);
 
     const maxAbsPct = Math.max(
       100,
       ...topCompanies.map((c) => Math.abs(c.unrealizedPnlPct ?? 0))
     );
+
+    const summaryCopy = `${snapshot.activeCompaniesCount} active public companies hold ${fmtSol(snapshot.totalHoldingsSol, { compact: true })} (${fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })} of live Solana supply). ${snapshot.aboveParityCount} of ${snapshot.disclosedCount} disclosing firms sit above break-even parity.`;
 
     return new ImageResponse(
       (
@@ -207,12 +209,7 @@ export async function GET(request: NextRequest) {
                     lineHeight: 1.45,
                   }}
                 >
-                  {snapshot.activeCompaniesCount} active public companies hold{" "}
-                  {fmtSol(snapshot.totalHoldingsSol, { compact: true })} (
-                  {fmtPct(snapshot.pctOfLiveSupply, { decimals: 2 })} of live
-                  Solana supply).{" "}
-                  {snapshot.aboveParityCount} of {snapshot.disclosedCount}{" "}
-                  disclosing firms sit above break-even parity.
+                  {summaryCopy}
                 </span>
               </div>
 
@@ -281,7 +278,7 @@ export async function GET(request: NextRequest) {
               </div>
             </div>
 
-            {/* Right: Top 7 Disclosing Companies Dislocation Bars */}
+            {/* Right: All Active Disclosing Companies Bidirectional Dislocation Bars */}
             <div
               style={{
                 display: "flex",
@@ -291,7 +288,7 @@ export async function GET(request: NextRequest) {
                 backgroundColor: "#141416",
                 border: "1px solid #27272a",
                 borderRadius: "14px",
-                padding: "22px 26px",
+                padding: "20px 24px",
               }}
             >
               <div
@@ -299,14 +296,14 @@ export async function GET(request: NextRequest) {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginBottom: "8px",
+                  marginBottom: "6px",
                 }}
               >
                 <span style={{ fontSize: "15px", fontWeight: 600 }}>
-                  Break-even dislocation (top holders)
+                  Break-even dislocation ({topCompanies.length} disclosing)
                 </span>
                 <span style={{ fontSize: "13px", color: "#8e8e93" }}>
-                  vs cost basis
+                  Below 0% parity | Above
                 </span>
               </div>
 
@@ -314,7 +311,7 @@ export async function GET(request: NextRequest) {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "12px",
+                  gap: "10px",
                   flex: 1,
                   justifyContent: "center",
                 }}
@@ -323,7 +320,7 @@ export async function GET(request: NextRequest) {
                   const pct = c.unrealizedPnlPct ?? 0;
                   const isPos = pct >= 0;
                   const fillPct = Math.max(
-                    6,
+                    8,
                     Math.min(100, (Math.abs(pct) / maxAbsPct) * 100)
                   );
                   return (
@@ -332,47 +329,109 @@ export async function GET(request: NextRequest) {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "12px",
+                        gap: "10px",
                         width: "100%",
                       }}
                     >
-                      <span
+                      <div
                         style={{
-                          width: "66px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          color: "#ededed",
+                          width: "108px",
+                          display: "flex",
+                          alignItems: "baseline",
+                          justifyContent: "space-between",
                         }}
                       >
-                        {shortTicker(c.symbol, c.name)}
-                      </span>
+                        <span
+                          style={{
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            color: "#ededed",
+                          }}
+                        >
+                          {shortTicker(c.symbol, c.name)}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "12px",
+                            color: "#8e8e93",
+                          }}
+                        >
+                          {fmtExactUsd(c.breakEvenUsd, 0)}
+                        </span>
+                      </div>
 
                       <div
                         style={{
                           flex: 1,
-                          height: "14px",
-                          backgroundColor: "#1f1f22",
-                          borderRadius: "4px",
                           display: "flex",
                           alignItems: "center",
-                          overflow: "hidden",
+                          height: "14px",
                         }}
                       >
                         <div
                           style={{
-                            width: `${fillPct}%`,
-                            height: "100%",
-                            borderRadius: "4px",
-                            backgroundColor: isPos ? "#3fc485" : "#e85966",
+                            flex: 1,
+                            height: "12px",
+                            backgroundColor: "#1f1f22",
+                            borderTopLeftRadius: "4px",
+                            borderBottomLeftRadius: "4px",
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {!isPos && (
+                            <div
+                              style={{
+                                width: `${fillPct}%`,
+                                height: "100%",
+                                backgroundColor: "#e85966",
+                                borderTopLeftRadius: "4px",
+                                borderBottomLeftRadius: "4px",
+                              }}
+                            />
+                          )}
+                        </div>
+
+                        <div
+                          style={{
+                            width: "2px",
+                            height: "18px",
+                            backgroundColor: "#52525b",
                           }}
                         />
+
+                        <div
+                          style={{
+                            flex: 1,
+                            height: "12px",
+                            backgroundColor: "#1f1f22",
+                            borderTopRightRadius: "4px",
+                            borderBottomRightRadius: "4px",
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {isPos && (
+                            <div
+                              style={{
+                                width: `${fillPct}%`,
+                                height: "100%",
+                                backgroundColor: "#3fc485",
+                                borderTopRightRadius: "4px",
+                                borderBottomRightRadius: "4px",
+                              }}
+                            />
+                          )}
+                        </div>
                       </div>
 
                       <span
                         style={{
-                          width: "76px",
+                          width: "66px",
                           textAlign: "right",
-                          fontSize: "14px",
+                          fontSize: "13px",
                           fontWeight: 600,
                           color: isPos ? "#3fc485" : "#e85966",
                         }}
@@ -398,7 +457,7 @@ export async function GET(request: NextRequest) {
               color: "#8e8e93",
             }}
           >
-            <span>Data via CoinGecko API and Solana Mainnet RPC</span>
+            <span>Data provided by CoinGecko · Solana Mainnet RPC</span>
             <span>parity-liard.vercel.app</span>
           </div>
         </div>
@@ -460,7 +519,7 @@ export async function GET(request: NextRequest) {
               color: "#8e8e93",
             }}
           >
-            <span>Data via CoinGecko API and Solana Mainnet RPC</span>
+            <span>Data provided by CoinGecko · Solana Mainnet RPC</span>
             <span>parity-liard.vercel.app</span>
           </div>
         </div>

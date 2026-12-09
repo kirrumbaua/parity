@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -21,6 +20,9 @@ import {
   fmtParityRatio,
   fmtPct,
   fmtSol,
+  formatPoolSubLabel,
+  formatTickerRegion,
+  parsePoolLabel,
 } from "@/lib/analytics/format";
 import type {
   AnalyzedCompany,
@@ -105,27 +107,24 @@ export function LiquidityView({
           <h2 className="text-[15px] font-medium text-foreground">
             Top Solana SOL/USDC and SOL/USDT pools
           </h2>
-          <span>Live via CoinGecko On-Chain DEX API</span>
+          <span>Data provided by CoinGecko</span>
         </div>
 
         <div className="divide-y divide-border">
           {topSolDexPools.map((pool) => {
             const widthPct = Math.max(4, (pool.tvlUsd / maxPoolTvl) * 100);
+            const { pair, feeTier } = parsePoolLabel(pool.name);
+            const subLabel = formatPoolSubLabel(pool.dex, feeTier, pool.address);
             return (
               <div
                 key={pool.address}
-                className="grid grid-cols-1 items-center gap-3 py-3 text-xs tabular-nums sm:grid-cols-[255px_minmax(0,1fr)_185px]"
+                className="grid grid-cols-1 items-center gap-3 py-3 text-xs tabular-nums sm:grid-cols-[minmax(200px,240px)_minmax(0,1fr)_185px]"
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="shrink-0 font-medium text-foreground">
-                    {pool.name}
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-medium text-foreground">{pair}</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {subLabel}
                   </span>
-                  <Badge
-                    variant="secondary"
-                    className="truncate rounded-md text-[11px] font-normal text-muted-foreground"
-                  >
-                    {pool.dex}
-                  </Badge>
                 </div>
 
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
@@ -164,8 +163,8 @@ export function LiquidityView({
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative w-44">
               <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={1.5}
+                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+                strokeWidth={1.75}
               />
               <Input
                 type="search"
@@ -270,7 +269,7 @@ export function LiquidityView({
                           {c.name}
                         </span>
                         <span className="text-[11px] text-muted-foreground">
-                          {c.symbol} {c.country}
+                          {formatTickerRegion(c.symbol, c.country)}
                         </span>
                       </div>
                     </TableCell>

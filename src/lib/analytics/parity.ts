@@ -7,9 +7,11 @@ import {
 import type {
   AnalyzedCompany,
   ChainBenchmark,
+  DexPoolSummary,
   ParitySnapshot,
   ParityStatus,
   RawEntityListItem,
+  RawOnchainPool,
   RawPublicTreasuryResponse,
   RawTreasuryCompany,
   RawTreasuryTransaction,
@@ -371,10 +373,15 @@ export function simulateParity(
 
 export function summarizeChainBenchmark(
   chain: TreasuryChain,
-  raw: RawPublicTreasuryResponse
+  raw: RawPublicTreasuryResponse,
+  liveSpotUsd?: number
 ): ChainBenchmark {
   const meta = CHAIN_META[chain];
   const companies = raw.companies ?? [];
+  const hasLiveSpot =
+    typeof liveSpotUsd === "number" &&
+    Number.isFinite(liveSpotUsd) &&
+    liveSpotUsd > 0;
 
   let disclosedCompanies = 0;
   let underwaterCompanies = 0;
@@ -383,8 +390,10 @@ export function summarizeChainBenchmark(
 
   for (const company of companies) {
     const entry = safeNonNegative(company.total_entry_value_usd);
-    const current = safeNonNegative(company.total_current_value_usd);
     const holdings = safeNonNegative(company.total_holdings);
+    const current = hasLiveSpot
+      ? holdings * liveSpotUsd
+      : safeNonNegative(company.total_current_value_usd);
     if (entry > 0 && holdings > 0) {
       disclosedCompanies += 1;
       disclosedEntryValueUsd += entry;
@@ -479,9 +488,90 @@ export function buildXThreadCopy(
 
   const tweet2 = `2/ ${highestNote} ${crossChainLine} ${excludedNote}`;
 
-  const tweet3 = `3/ Inspect every public Solana treasury's break-even parity, live Solana RPC supply share, DEX exit overhang, and clickable SEC/IR filings on Parity (powered by CoinGecko API): ${liveUrl}`;
+  const tweet3 = `3/ Inspect every public Solana treasury's break-even parity, live Solana RPC supply share, DEX exit overhang, and SEC/IR filings on Parity (Data provided by CoinGecko): ${liveUrl}`;
 
-  return [tweet1, tweet2, tweet3].map((t) => t.replace(/\u2014/g, " - "));
+  return [tweet1, tweet2, tweet3].map((t) => t.replace(/[\u2013\u2014]/g, " - "));
+}
+
+export function selectSolStablePools(rawPools: RawOnchainPool[]): {
+  topSolDexTvlUsd: number;
+  pools: DexPoolSummary[];
+} {
+  const seenAddresses = new Set<string>();
+  const solStablePools: DexPoolSummary[] = [];
+
+  for (const item of rawPools) {
+    const name = (item.attributes?.name ?? "").trim();
+    const upper = name.toUpperCase();
+    const isSolStable =
+      /\bSOL\b/.test(upper) &&
+      (/\bUSDC\b/.test(upper) || /\bUSDT\b/.test(upper));
+    if (!isSolStable) continue;
+
+    const address = (item.attributes?.address ?? item.id ?? "").trim();
+    if (!address || seenAddresses.has(address)) continue;
+
+    const tvlUsd = Number(item.attributes?.reserve_in_usd ?? 0);
+    const volume24hUsd = Number(item.attributes?.volume_usd?.h24 ?? 0);
+    // Require live 24h volume to exclude zero-volume phantom reserve pools
+    if (
+      !Number.isFinite(tvlUsd) ||
+      tvlUsd <= 0 ||
+      !Number.isFinite(volume24hUsd) ||
+      volume24hUsd <= 0
+    ) {
+      continue;
+    }
+
+    seenAddresses.add(address);
+    solStablePools.push({
+      name,
+      dex: item.relationships?.dex?.data?.id ?? "solana-dex",
+      tvlUsd,
+      volume24hUsd,
+      address,
+    });
+  }
+
+  solStablePools.sort((a, b) => b.tvlUsd - a.tvlUsd);
+  const topPools = solStablePools.slice(0, 6);
+  const topSolDexTvlUsd = topPools.reduce((acc, pool) => acc + pool.tvlUsd, 0);
+
+  return {
+    topSolDexTvlUsd,
+    pools: topPools,
+  };
+}
+
+export function summarizeFilingFlows(filings: TreasuryFiling[]): {
+  totalBoughtSol: number;
+  totalSoldSol: number;
+  netFlowSol: number;
+  buyCount: number;
+  sellCount: number;
+} {
+  let totalBoughtSol = 0;
+  let totalSoldSol = 0;
+  let buyCount = 0;
+  let sellCount = 0;
+
+  for (const f of filings) {
+    if (f.type === "sell") {
+      sellCount += 1;
+      totalSoldSol += Math.abs(f.holdingNetChange);
+    } else {
+      buyCount += 1;
+      totalBoughtSol += Math.abs(f.holdingNetChange);
+    }
+  }
+
+  return {
+    totalBoughtSol,
+    totalSoldSol,
+    netFlowSol: totalBoughtSol - totalSoldSol,
+    buyCount,
+    sellCount,
+  };
 }
 
 export interface ProportionalColumnLayout {

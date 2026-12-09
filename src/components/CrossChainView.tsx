@@ -98,7 +98,7 @@ export function CrossChainView({ benchmarks }: CrossChainViewProps) {
           <h2 className="text-[15px] font-medium text-foreground">
             Net disclosed return vs cost basis (0% parity axis)
           </h2>
-          <span>Active disclosing cohorts via CoinGecko API</span>
+          <span>Active disclosing cohorts · Data provided by CoinGecko</span>
         </div>
 
         <div className="h-[220px] w-full">

@@ -71,7 +71,7 @@ export function ShareModals({
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
               Add this frameless iframe to Substack, Notion, or research posts.
-              Powered live by CoinGecko API.
+              Data provided by CoinGecko.
             </DialogDescription>
           </DialogHeader>
 
@@ -87,7 +87,7 @@ export function ShareModals({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground hover:underline"
               >
-                <ExternalLink className="size-3.5" strokeWidth={1.5} />
+                <ExternalLink className="size-3.5" strokeWidth={1.75} />
                 Preview /embed/parity
               </a>
 
@@ -98,12 +98,12 @@ export function ShareModals({
               >
                 {copiedId === "iframe" ? (
                   <>
-                    <Check className="size-3.5" data-icon="inline-start" />
+                    <Check className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" data-icon="inline-start" />
+                    <Copy className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                     Copy iframe code
                   </>
                 )}
@@ -120,8 +120,8 @@ export function ShareModals({
               Shareable X thread
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Generated directly from the active SOL price scenario and live
-              CoinGecko API data.
+              Generated directly from the active SOL price scenario. Data
+              provided by CoinGecko.
             </DialogDescription>
           </DialogHeader>
 
@@ -149,12 +149,12 @@ export function ShareModals({
                     >
                       {copiedId === id ? (
                         <>
-                          <Check className="size-3.5" data-icon="inline-start" />
+                          <Check className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                           Copied
                         </>
                       ) : (
                         <>
-                          <Copy className="size-3.5" data-icon="inline-start" />
+                          <Copy className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                           Copy post {idx + 1}
                         </>
                       )}
@@ -172,12 +172,12 @@ export function ShareModals({
               >
                 {copiedId === "all-tweets" ? (
                   <>
-                    <Check className="size-3.5" data-icon="inline-start" />
+                    <Check className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                     Copied full thread
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" data-icon="inline-start" />
+                    <Copy className="size-3.5" strokeWidth={1.75} data-icon="inline-start" />
                     Copy full thread
                   </>
                 )}

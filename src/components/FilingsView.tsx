@@ -26,6 +26,7 @@ import {
   fmtExactUsd,
   fmtSol,
 } from "@/lib/analytics/format";
+import { summarizeFilingFlows } from "@/lib/analytics/parity";
 import type {
   HistoricalPricePoint,
   TreasuryFiling,
@@ -122,6 +123,11 @@ export function FilingsView({
     if (filterType === "all") return filings;
     return filings.filter((f) => f.type === filterType);
   }, [filings, filterType]);
+
+  const flowSummary = useMemo(
+    () => summarizeFilingFlows(filteredFilings),
+    [filteredFilings]
+  );
 
   return (
     <section
@@ -316,7 +322,7 @@ export function FilingsView({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
                 >
-                  <ExternalLink className="size-3.5" strokeWidth={1.5} />
+                  <ExternalLink className="size-3.5" strokeWidth={1.75} />
                   {fullExitFiling.sourceHost}
                 </a>
               )}
@@ -328,12 +334,28 @@ export function FilingsView({
       {/* Open Corporate Disclosures Stream */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2.5">
+          <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="text-[15px] font-medium text-foreground">
               Indexed disclosures
             </h2>
             <span className="text-xs tabular-nums text-muted-foreground">
               {filteredFilings.length} events
+              {filterType !== "sell" && (
+                <>
+                  {" · "}
+                  <span className="text-positive">
+                    +{fmtSol(flowSummary.totalBoughtSol, { compact: true })} bought
+                  </span>
+                </>
+              )}
+              {filterType !== "buy" && (
+                <>
+                  {" · "}
+                  <span className="text-negative">
+                    -{fmtSol(flowSummary.totalSoldSol, { compact: true })} sold
+                  </span>
+                </>
+              )}
             </span>
           </div>
 
@@ -435,7 +457,7 @@ export function FilingsView({
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
                     >
-                      <ExternalLink className="size-3.5" strokeWidth={1.5} />
+                      <ExternalLink className="size-3.5" strokeWidth={1.75} />
                       <span>{f.sourceHost}</span>
                     </a>
                   ) : (

@@ -158,7 +158,7 @@ export async function getTreasuryOverview(): Promise<TreasuryOverviewPayload> {
     allFilings.sort((a, b) => b.dateMs - a.dateMs);
 
     const benchmarks = [
-      summarizeChainBenchmark("solana", solTreasury),
+      summarizeChainBenchmark("solana", solTreasury, solPriceUsd),
       summarizeChainBenchmark("ethereum", ethTreasury),
       summarizeChainBenchmark("bitcoin", btcTreasury),
     ];

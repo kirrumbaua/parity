@@ -106,8 +106,8 @@ export function CommandBar({
               className="h-8 gap-1.5 text-xs lg:hidden"
             >
               <PanelRightOpen
-                className="size-4"
-                strokeWidth={1.5}
+                className="size-3.5"
+                strokeWidth={1.75}
                 data-icon="inline-start"
               />
               <span className="hidden sm:inline">
@@ -123,8 +123,8 @@ export function CommandBar({
               className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <MessageSquareShare
-                className="size-4"
-                strokeWidth={1.5}
+                className="size-3.5"
+                strokeWidth={1.75}
                 data-icon="inline-start"
               />
               <span className="hidden sm:inline">Thread</span>
@@ -138,8 +138,8 @@ export function CommandBar({
               className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <Code2
-                className="size-4"
-                strokeWidth={1.5}
+                className="size-3.5"
+                strokeWidth={1.75}
                 data-icon="inline-start"
               />
               <span className="hidden sm:inline">Embed</span>
@@ -153,8 +153,8 @@ export function CommandBar({
               className="h-8 gap-1.5 px-3 text-xs font-medium"
             >
               <Download
-                className="size-4"
-                strokeWidth={1.5}
+                className="size-3.5"
+                strokeWidth={1.75}
                 data-icon="inline-start"
               />
               <span>{isExporting ? "Exporting" : "Export PNG"}</span>

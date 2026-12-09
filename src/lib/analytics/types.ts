@@ -144,6 +144,19 @@ export interface DexPoolSummary {
   address: string;
 }
 
+export interface RawOnchainPool {
+  id: string;
+  attributes?: {
+    name?: string;
+    address?: string;
+    reserve_in_usd?: string | number;
+    volume_usd?: { h24?: string | number };
+  };
+  relationships?: {
+    dex?: { data?: { id?: string } };
+  };
+}
+
 export interface SolanaSupplyTelemetry {
   circulatingSol: number;
   totalSol: number;

@@ -281,7 +281,7 @@ export async function exportParityCardPng(
   ctx.textAlign = "right";
   ctx.fillStyle = "#a1a1a6";
   ctx.fillText(
-    "Data via CoinGecko API and Solana Mainnet RPC  @0xkakarotsh",
+    "Data provided by CoinGecko · Solana Mainnet RPC  @0xkakarotsh",
     CARD_W - 56,
     654
   );

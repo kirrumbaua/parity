@@ -37,6 +37,7 @@ import {
   fmtParityRatio,
   fmtPct,
   fmtSol,
+  formatTickerRegion,
 } from "@/lib/analytics/format";
 import type { AnalyzedCompany, ParitySnapshot } from "@/lib/analytics/types";
 import {
@@ -589,7 +590,7 @@ export function OverviewStage({
                   }
                   className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcw className="size-3.5" strokeWidth={1.5} />
+                  <RotateCcw className="size-3.5" strokeWidth={1.75} />
                   Reset
                 </Button>
               )}
@@ -602,12 +603,12 @@ export function OverviewStage({
               >
                 {copiedLink ? (
                   <>
-                    <Check className="size-3.5 text-positive" strokeWidth={1.5} />
+                    <Check className="size-3.5 text-positive" strokeWidth={1.75} />
                     Copied link
                   </>
                 ) : (
                   <>
-                    <Link2 className="size-3.5" strokeWidth={1.5} />
+                    <Link2 className="size-3.5" strokeWidth={1.75} />
                     Copy link
                   </>
                 )}
@@ -678,8 +679,8 @@ export function OverviewStage({
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative w-48">
               <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={1.5}
+                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+                strokeWidth={1.75}
               />
               <Input
                 type="search"
@@ -746,7 +747,7 @@ export function OverviewStage({
                 onClick={handleExportCsv}
                 className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               >
-                <Download className="size-3.5" strokeWidth={1.5} />
+                <Download className="size-3.5" strokeWidth={1.75} />
                 CSV
               </Button>
               <Button
@@ -756,7 +757,7 @@ export function OverviewStage({
                 onClick={handleExportJson}
                 className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               >
-                <Download className="size-3.5" strokeWidth={1.5} />
+                <Download className="size-3.5" strokeWidth={1.75} />
                 JSON
               </Button>
             </div>
@@ -820,14 +821,13 @@ export function OverviewStage({
                             {hasFilings && (
                               <FileText
                                 className="size-3.5 shrink-0 text-muted-foreground"
-                                strokeWidth={1.5}
+                                strokeWidth={1.75}
                                 aria-label="Has primary filings"
                               />
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                            <span>{c.symbol}</span>
-                            <span>{c.country}</span>
+                          <div className="text-[11px] text-muted-foreground">
+                            {formatTickerRegion(c.symbol, c.country)}
                           </div>
                         </div>
                       </TableCell>

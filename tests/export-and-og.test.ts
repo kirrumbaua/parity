@@ -109,7 +109,7 @@ describe("shareable scenario URLs and CSV/JSON exporters", () => {
       companies: Array<{ symbol: string; status: string; breakEvenUsd: number | null }>;
     };
 
-    expect(parsed.source).toContain("CoinGecko API");
+    expect(parsed.source).toContain("Data provided by CoinGecko");
     expect(parsed.spotSolPriceUsd).toBe(65);
     expect(parsed.simulatedSolPriceUsd).toBe(180);
     expect(parsed.summary.aboveParityCount).toBe(1);

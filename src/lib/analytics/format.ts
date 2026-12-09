@@ -125,3 +125,87 @@ export function fmtDateShort(
   const year = date.getUTCFullYear();
   return `${month} ${day}, ${year}`;
 }
+
+export function formatTickerRegion(
+  symbol: string,
+  country: string | null | undefined
+): string {
+  const cleanSym = symbol.trim();
+  const cleanCountry = (country ?? "").trim();
+  if (!cleanCountry || cleanCountry === "--") {
+    return cleanSym;
+  }
+  const upperSym = cleanSym.toUpperCase();
+  const upperCountry = cleanCountry.toUpperCase();
+  if (
+    upperSym.endsWith(`.${upperCountry}`) ||
+    upperSym === upperCountry
+  ) {
+    return cleanSym;
+  }
+  return `${cleanSym} · ${cleanCountry}`;
+}
+
+const DEX_LABEL_MAP: Record<string, string> = {
+  orca: "Orca",
+  whirlpool: "Orca Whirlpool",
+  "raydium-clmm": "Raydium CLMM",
+  "raydium-cpmm": "Raydium CPMM",
+  raydium: "Raydium",
+  "meteora-dlmm": "Meteora DLMM",
+  meteora: "Meteora",
+  "pancakeswap-v3-solana": "PancakeSwap v3",
+  lifinity: "Lifinity",
+  phoenix: "Phoenix",
+};
+
+export function formatDexLabel(dexId: string): string {
+  const trimmed = dexId.trim();
+  if (!trimmed) return "Solana DEX";
+  const mapped = DEX_LABEL_MAP[trimmed.toLowerCase()];
+  if (mapped) return mapped;
+  return trimmed
+    .replace(/-solana$/i, "")
+    .split("-")
+    .map((part) => {
+      const upper = part.toUpperCase();
+      if (upper === "CLMM" || upper === "CPMM" || upper === "DLMM" || upper === "AMM") {
+        return upper;
+      }
+      if (/^v\d+$/i.test(part)) return part.toLowerCase();
+      return part ? part[0].toUpperCase() + part.slice(1) : "";
+    })
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function parsePoolLabel(name: string): {
+  pair: string;
+  feeTier: string | null;
+} {
+  const trimmed = name.trim();
+  const match = trimmed.match(/^(.*?)\s+(\d+(?:\.\d+)?%)$/);
+  if (!match) {
+    return { pair: trimmed, feeTier: null };
+  }
+  return {
+    pair: match[1].trim(),
+    feeTier: match[2].trim(),
+  };
+}
+
+export function formatPoolSubLabel(
+  dexId: string,
+  feeTier: string | null,
+  address?: string | null
+): string {
+  const dexLabel = formatDexLabel(dexId);
+  if (feeTier) {
+    return `${dexLabel} · ${feeTier}`;
+  }
+  const cleanAddr = (address ?? "").trim().replace(/^solana_/i, "");
+  if (cleanAddr.length >= 4) {
+    return `${dexLabel} · ...${cleanAddr.slice(-4)}`;
+  }
+  return dexLabel;
+}

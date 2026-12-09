@@ -119,7 +119,7 @@ describe("cache and API route guards", () => {
     };
     expect(body.type).toBe("action");
     expect(body.title).toContain("Parity:");
-    expect(body.description).toContain("CoinGecko API");
+    expect(body.description).toContain("Data provided by CoinGecko");
     expect(body.icon).toBe("https://parity.vercel.app/parity-blink-icon.svg");
   });
 });
