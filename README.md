@@ -11,7 +11,7 @@
 
 Parity turns CoinGecko's public-treasury, entity-filing, and Solana DEX endpoints plus live Solana Mainnet RPC supply telemetry into an open-canvas financial intelligence workbench. Track every public company's SOL break-even parity, stress-test P&L across `$20` to `$280` SOL price scenarios, compare corporate SOL overhangs against live DEX pool TVL, and inspect dated primary SEC/IR disclosures directly in the browser.
 
-Built by `kakarot.sh` (`@0xkakarotsh`) for the **Superteam x CoinGecko Long Tail Hackathon** (Analytics, Data & Media track). [Data provided by CoinGecko](https://www.coingecko.com/en/api) and Solana Mainnet RPC.
+Built from 1 Dec 2026 by `kakarot.sh` (`@0xkakarotsh`) for the **Superteam x CoinGecko Long Tail Hackathon** (Analytics, Data & Media track). [Data provided by CoinGecko](https://www.coingecko.com/en/api) and Solana Mainnet RPC.
 
 ---
 
